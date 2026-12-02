@@ -1,0 +1,98 @@
+/** Gizmo 2차원 도구 렌더링 **/
+.gizmo-bubble {
+    width: 88px;
+    height: 52px;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+
+    /* 안에 버튼 클릭 가능하도록 */
+    pointer-events: auto;
+    position: relative;
+    z-index: 11;
+
+    /* 안에 정렬 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 기즈모 도구 아래 꼬리 */
+.gizmo-bubble::after {
+    content: "";
+    position: absolute;
+
+    left: 50%;
+    bottom: -7px;
+    transform: translateX(-50%);
+
+    width: 12px;
+    height: 12px;
+
+    background: #fff;
+    border-right: 1px solid #e5e5e5;
+    border-bottom: 1px solid #e5e5e5;
+
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.gizmo-bubble::after {
+    z-index: -1;
+}
+
+/* 가운데 이동 화살표 */
+.gizmo-bubble__move-button {
+    display: grid;
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+    padding: 0;
+
+    color: #aaaaaa;
+    background: transparent;
+    background-color: #f5f5f5;
+    border: 0;
+    border-radius: 6px;
+    
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.gizmo-bubble__move-button:hover {
+    color: #0d99ff;
+}
+
+/* 좌우에 위치한 회전 화살표 */
+.gizmo-bubble__rotate-button {
+    display: grid;
+    place-items: center;
+
+    width: 32px;
+    height: 32px;
+    padding: 0;
+
+    color: #aaaaaa;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.gizmo-bubble__rotate-button:hover {
+    color: #0d99ff;
+}
+
+/* 붕 뜨는 애니메이션 넣기 */
+.gizmo-bubble__move-button svg, 
+.gizmo-bubble__rotate-button svg {
+    transition: transform 160ms ease;
+}
+
+.gizmo-bubble__move-button:hover svg,
+.gizmo-bubble__rotate-button:hover svg {
+    transform: translateY(-2px);
+}

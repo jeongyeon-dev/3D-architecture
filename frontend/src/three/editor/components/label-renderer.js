@@ -8,6 +8,9 @@ export function createLabelRenderer(container, width, height) {
     labelRenderer.domElement.style.inset = '0';
     labelRenderer.domElement.style.pointerEvents = 'none';
 
+    labelRenderer.domElement.style.pointerEvents = 'auto';
+    labelRenderer.domElement.style.zIndex = '10';
+
     container.appendChild(labelRenderer.domElement);
 
     return labelRenderer;

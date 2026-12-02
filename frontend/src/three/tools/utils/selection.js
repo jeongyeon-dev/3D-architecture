@@ -1,12 +1,25 @@
 import * as THREE from 'three';
+import './selection.css';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+/* 공간정보 */
 import { GIZMO_OFFSET } from '../../config';
 
 /* 2차원 오브젝트 그리기 */
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
+/* 아이콘 불러오기 */
+import {
+    Move,
+    RotateCw,
+    RotateCcw
+} from 'lucide-react';
+
 /* gizmo 객체 */
 let gizmo = undefined;
 let gizmoBubble = undefined;
+
 
 
 export function createOutline(mesh) {
@@ -270,21 +283,101 @@ export function updateGizmoPosition(prismData) {
 
 /* 2차원 gizmo UI 생성 함수 */
 function createGizmoBubble(mesh){
+    /* UI를 생성하고 */
+    const bubbleElement = createGizmoBubbleElement();
+    
+    /* UI에 이벤트 기능을 적용하고 */
+    bindGizmoBubbleEvents(bubbleElement);
+
+    /* UI가 위치할 공간을 설정한다 */
+    gizmoBubble = new CSS2DObject(bubbleElement);
+    gizmoBubble.position.copy(getBubblePosition(mesh));
+    mesh.add(gizmoBubble);
+}
+
+/* UI 생성하는 함수 */
+function createGizmoBubbleElement() {
+    const element = document.createElement('div');
+    element.className = 'gizmo-bubble';
+
+    /* 움직이기 아이콘 */
+    const moveIcon = renderToStaticMarkup(
+        React.createElement(Move, { size: 30, strokeWidth: 1.6 })
+    );
+
+    const rotateCW = renderToStaticMarkup(
+        React.createElement(RotateCw, { size: 17, strokeWidth: 2.6 })
+    );
+
+    const rotateCCW = renderToStaticMarkup(
+        React.createElement(RotateCcw, { size: 17, strokeWidth: 2.6 })
+    );
+
+    element.innerHTML = `
+        <button class="gizmo-bubble__rotate-button" data-action="rotate-cw">
+            ${rotateCW}
+        </button>
+        <button class="gizmo-bubble__move-button" data-action="move">
+            ${moveIcon}
+        </button>
+        <button class="gizmo-bubble__rotate-button" data-action="rotate-ccw">
+            ${rotateCCW}
+        </button>
+    `;
+
+    return element;
+}
+
+/* 해당 UI에 이벤트를 붙이는 함수 */
+function bindGizmoBubbleEvents(element) {
+    const moveButton = element.querySelector(
+        '[data-action="move"]'
+    );
+
+    moveButton.addEventListener('mousedown', stopEvent);
+    moveButton.addEventListener('mouseup', stopEvent);
+    moveButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        console.log('이동 버튼 클릭');
+    });  
+    
+    const rotateCwButton = element.querySelector(
+        '[data-action="rotate-cw"]'
+    );
+
+    rotateCwButton.addEventListener('mousedown', stopEvent);
+    rotateCwButton.addEventListener('mouseup', stopEvent);
+    rotateCwButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        console.log('시계 방향 회전 클릭');
+    }); 
+
+    const rotateCcwButton = element.querySelector(
+        '[data-action="rotate-ccw"]'
+    );
+
+    rotateCcwButton.addEventListener('mousedown', stopEvent);
+    rotateCcwButton.addEventListener('mouseup', stopEvent);
+    rotateCcwButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        console.log('시계 반대 방향 회전 클릭');
+    });    
+}
+
+function stopEvent(event) {
+    event.stopPropagation();
+}
+
+/* UI 위치 적용 함수 */
+function getBubblePosition(mesh) {
     const box = new THREE.Box3().setFromObject(mesh);
     const center = box.getCenter(new THREE.Vector3());
 
-    const bubbleElement = document.createElement('div');
-    bubbleElement.className = 'gizmo-bubble';
-    gizmoBubble = new CSS2DObject(bubbleElement);
-
-    /* mesh가 월드 좌표 기준일 경우 mesh 중심에 위치할 수 없어 이런 계산이 필요하다.. */
-    const bubbleWorldPosition = new THREE.Vector3(
+    const worldPosition = new THREE.Vector3(
         center.x,
         box.max.y + 0.6,
         center.z
     );
 
-    const bubbleLocalPosition = mesh.worldToLocal(bubbleWorldPosition.clone());
-    gizmoBubble.position.copy(bubbleLocalPosition);
-    mesh.add(gizmoBubble);
+    return mesh.worldToLocal(worldPosition);
 }

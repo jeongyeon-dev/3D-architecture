@@ -18,6 +18,12 @@ export function loadProject(objects, scene) {
                 loadPlatform(scene, object.data, object.id);
                 break;
             case "wall-face":
+
+                /* !!임시 코드!! */
+                if (!object.data) {
+                    console.error(`벽 ${object.id}의 데이터가 없습니다.`);
+                    break;
+                }
                 const { mesh, windows } = loadWall(scene, object);
 
                 /* 창문이 있을 경우 => 창문 로드: 벽 절편화 */
