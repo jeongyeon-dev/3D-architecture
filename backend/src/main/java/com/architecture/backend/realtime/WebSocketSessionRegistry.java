@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -99,7 +100,7 @@ public class WebSocketSessionRegistry {
 
 
 
-    /* 메시지 발신하는 함수 */
+    /* 메시지를 payload에서 받고 이를 다시 발신하기를 수행 */
     public void broadcast(WebSocketSession session, String payload) throws IOException {
         /* 발신자 세션 찾기 */
         ProjectSession sender = websocketSessions.get(session.getId());
@@ -112,11 +113,14 @@ public class WebSocketSessionRegistry {
             .path("type")
             .asString();
 
-        /* 분기에 따라 메시지가 작성됨 */
+        /* 분기 */
         switch (type) {
+            /* 커서 움직이기 */
             case "CURSOR_MOVE" -> {
                 outgoingPayload = makeCursorMessage(sender, payload);
-            }        
+            }  
+            
+            /* 오브젝트 변형 */
             case "OBJECT_DRAG_START" -> {
                 syncMessage = objectSync.startManipulation(
                     makeObjectMessage(sender, payload)
@@ -132,6 +136,23 @@ public class WebSocketSessionRegistry {
                     makeObjectMessage(sender, payload)
                 );
             }
+
+            /* 오브젝트 생성 */
+            case "OBJECT_CREATE_START" -> {
+                syncMessage = objectSync.startCreateObject(
+                    makeObjectMessage(sender, payload)
+                );
+            }
+            case "OBJECT_CREATE_TRANSFORM" -> {
+                syncMessage = objectSync.doCreateObject(
+                    makeObjectMessage(sender, payload)
+                );
+            }
+            case "OBJECT_CREATE_END" -> {
+                syncMessage = objectSync.endCreateObject(
+                    makeObjectMessage(sender, payload)
+                );
+            }
         }
 
         /* 전할 메시지 구성 검토 단계 */
@@ -143,10 +164,10 @@ public class WebSocketSessionRegistry {
         if (outgoingPayload == null){
             if ("OBJECT_DRAG_START".equals(type)) {
                 /* 해당 오브젝트ID 기반 "거절됨" 메시지 및 transform 데이터를 편집 시도자에게 발송 */
-                Integer objectId = objectMapper
+                UUID objectId = UUID.fromString(objectMapper
                     .readTree(payload)
                     .path("objectId")
-                    .intValue();
+                    .asString());
 
                 ObjectEditState editState = objectSessionStore.getObject(sender.projectId(), objectId);
                 JsonNode transform = editState == null ? null : editState.data();

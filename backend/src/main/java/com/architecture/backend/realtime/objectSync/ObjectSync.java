@@ -23,6 +23,9 @@ public class ObjectSync {
     private final ObjectSessionStore objectSessionStore;
     private final ProjectObjectRepository projectObjectRepository;
 
+
+
+    /** 오브젝트 변형 로직 **/
     /* 오브젝트 변형 시작 */
     public ObjectSyncMessage startManipulation(ObjectSyncMessage syncMessage){
     
@@ -81,15 +84,59 @@ public class ObjectSync {
 
 
         /* 인메모리 계층에서 해당 객체를 지운다 */
-        objectSessionStore.deleteObject(
-            syncMessage.projectId(),
-            syncMessage.objectId()
-        );
+        objectSessionStore.deleteObject(syncMessage.projectId(),syncMessage.objectId());
 
         /* 락 제거하기 */
         objectLockManager.releaseIfOwner(arguments);
         return syncMessage;
     }
+
+
+    /** 오브젝트 생성 로직 **/
+    /* 생성 시작 */
+    @Transactional 
+    public ObjectSyncMessage startCreateObject(ObjectSyncMessage syncMessage){
+        objectSessionStore.putObject(
+            syncMessage.projectId(),
+            syncMessage.objectId(),
+            syncMessage.data()
+        );
+
+        return syncMessage;
+    }
+
+    /* 생성 중 */
+    @Transactional
+    public ObjectSyncMessage doCreateObject(ObjectSyncMessage syncMessage){
+        objectSessionStore.putObject(
+            syncMessage.projectId(),
+            syncMessage.objectId(),
+            syncMessage.data()
+        );
+
+        return syncMessage;
+    }
+
+    /* 생성 종료(확정) */
+    @Transactional 
+    public ObjectSyncMessage endCreateObject(ObjectSyncMessage syncMessage){
+        /* DB에 새롭게 저장한다 */
+        ProjectObjectEntity targetObject = new ProjectObjectEntity(
+                syncMessage.projectId(), 
+                syncMessage.objectId(), 
+                syncMessage.data(), 
+                LocalDateTime.now()
+            );
+        ObjectLockArguments arguments = assembleLockArguments(syncMessage);
+        
+        /* 새 오브젝트 저장 => 세션에서 지우기 => 락 지우기 */
+        projectObjectRepository.save(targetObject);
+        objectSessionStore.deleteObject(syncMessage.projectId(),syncMessage.objectId());
+        objectLockManager.releaseIfOwner(arguments);
+
+        return syncMessage;
+    }
+
 
 
     /* argument 객체 만드는 헬퍼 함수 */

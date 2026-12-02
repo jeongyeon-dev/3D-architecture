@@ -1,12 +1,14 @@
 package com.architecture.backend.realtime.objectSync;
 
+import java.util.UUID;
+
 import com.fasterxml.jackson.annotation.JsonAlias;
 
 import tools.jackson.databind.JsonNode;
 
 public class ObjectDtos {
     public record ObjectEditState(
-        Integer objectId,
+        UUID objectId,
         JsonNode data
     ) {
     }
@@ -22,7 +24,7 @@ public class ObjectDtos {
         Integer projectId,
 
         @JsonAlias("objectId")
-        Integer objectId,
+        UUID objectId,
 
         @JsonAlias("sessionId")
         String sessionId,
@@ -33,7 +35,7 @@ public class ObjectDtos {
 
     public record ObjectEditDeniedMessage(
         String type,
-        Integer objectId,
+        UUID objectId,
         JsonNode data
     ) {
     }

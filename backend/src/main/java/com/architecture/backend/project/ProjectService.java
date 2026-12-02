@@ -2,6 +2,7 @@ package com.architecture.backend.project;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -235,11 +236,11 @@ public class ProjectService {
             return member.getProject();
     }
 
-    private Integer getObjectId(JsonNode object) {
+    private UUID getObjectId(JsonNode object) {
         JsonNode id = object.get("id");
 
-        if (id != null && id.isNumber()) {
-            return id.intValue();
+        if (id != null && id.isTextual()) {
+            return UUID.fromString(id.asString());
         }
 
         throw new IllegalArgumentException("오브젝트 id가 필요합니다.");

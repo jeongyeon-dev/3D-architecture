@@ -1,6 +1,7 @@
 package com.architecture.backend.project.projectObject;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -37,7 +38,7 @@ public class ProjectObjectEntity {
     private Integer projectId;
 
     @Column(name = "object_id", nullable = false)
-    private Integer objectId;
+    private UUID objectId;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "object_data", columnDefinition = "json", nullable = false)
@@ -48,7 +49,7 @@ public class ProjectObjectEntity {
 
     public ProjectObjectEntity(
         Integer projectId,
-        Integer objectId,
+        UUID objectId,
         JsonNode objectData,
         LocalDateTime updatedAt
     ) {

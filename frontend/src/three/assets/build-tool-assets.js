@@ -99,17 +99,6 @@ const assets = {
         mesh.userData = { id: 'hover-platform-pole' };
         return mesh;
     },
-    'hover-platform-cube': () => {
-        const outline = new THREE.LineSegments(
-            new THREE.EdgesGeometry(hoverPlatformCubeGeometry),
-            lineMaterial
-        );
-        const mesh = new THREE.Mesh(hoverPlatformCubeGeometry, faceMaterial);
-        
-        mesh.userData = { id: 'hover-platform-cube' };
-        mesh.add(outline);
-        return mesh;
-    },
     'hover-floor-dot': () => {
         const mesh = new THREE.Mesh(hoverFloorDotGeometry, nodeMaterial);
         mesh.userData = { id: 'hover-floor-dot' };

@@ -52,7 +52,10 @@ import { receiveObjectSync } from '../../collaboration/object-sync.js';
 export function createScene({
     onObjectDragStart,
     onObjectTransform,
-    onObjectDragEnd
+    onObjectDragEnd,
+    onObjectCreateStart,
+    onObjectCreateTransform,
+    onObjectCreateEnd
 } = {}){
     /* 화면 생성 + 카메라 불러오기 */
     const gameWindow = document.getElementById('render-target');
@@ -105,7 +108,7 @@ export function createScene({
         editor: () => editorTool?.hide(),
     }
 
-    /* 동기화 도구 생성 */
+    /* 동기화(수신부) 도구 생성: 오브젝트 변형 */
     const objectSync = receiveObjectSync(scene);
 
     /* raycasting 및 건설 오브젝트 추가하는 부분들 */
@@ -182,7 +185,10 @@ export function createScene({
         /* 플랫폼 도구 객체 생성하기 */
         platformTool = createPlatformTool({
             scene,
-            gridSize: GRID_SIZE_M
+            gridSize: GRID_SIZE_M,
+            onObjectCreateStart,
+            onObjectCreateTransform,
+            onObjectCreateEnd
         });
 
         /* 바닥 도구 객체 생성하기 */
@@ -268,7 +274,7 @@ export function createScene({
         const result = platformTool?.confirmPoint(gridX, gridZ);
 
         /* 만약 생성된 플랫폼 객체가 있다면? => 위에 grid 생성 */
-        if(result?.mesh){
+        if(result?.platformCubeMesh){
             drawGrid(result.cubeData);
         }
         return result;
@@ -409,9 +415,7 @@ export function createScene({
         grid?.updateOpacity(cameraDistance);    
 
         if (upperFloorGrid) {
-            const distance =
-                camera.camera.position.distanceTo(upperFloorGrid.position);
-
+            const distance = camera.camera.position.distanceTo(upperFloorGrid.position);
             upperFloorGrid.updateOpacity(distance);
         }
 
@@ -436,19 +440,25 @@ export function createScene({
         renderer.setAnimationLoop(null);
     }
 
+
+    /** 마우스 조작 기본 함수들 **/
+    /* 클릭을 누를 때 */
     function onMouseDown(event){
+        if (isBottomToolbarEvent(event)) return;
         camera.onMouseDown(event);
         placement.onMouseDown(event);
     }
 
     /* 클릭을 뗐을 때 */
     function onMouseUp(event){
+        if (isBottomToolbarEvent(event)) return;
         camera.onMouseUp(event);
         editorTool?.endDraggingPoint(event);
     }
 
-    /* 커서를 움직이고 있을 때(클릭 유무 상관 없이) */
+    /* 커서를 움직이고 있을 때 */
     function onMouseMove(event){
+        if (isBottomToolbarEvent(event)) return;
         
         /* drag 상태에서는 가상 plane을 기준으로 raycast 되어야 함 */
         placement.onMouseMove(
@@ -465,9 +475,17 @@ export function createScene({
     }
 
     function onWheel(event){
+        if (isBottomToolbarEvent(event)) return;
+
         event.preventDefault();
         camera.onWheel(event);     
     }
+
+    /* 마우스 보조 함수: UI를 건들고 있을 때는 3차원 공간 상호작용을 제한한다 */
+    function isBottomToolbarEvent(event) {
+        return event.target.closest?.('.editor-bottom-toolbar');
+    }
+
 
     function setupLights(){
         const sun = new THREE.DirectionalLight(0xffffff, 1);
@@ -644,9 +662,11 @@ export function createScene({
         updateRemoteCursor,
         addRemoteCursor,
         removeRemoteCursor,
+        /* 동기화: 오브젝트 변형 수신하기 */
         receiveObjectDragStart: objectSync.receiveObjectDragStart,
         receiveObjectTransform: objectSync.receiveObjectTransform,
         receiveObjectDragEnd: objectSync.receiveObjectDragEnd,
+        
         receiveObjectLockDenied
     }
 }

@@ -1,9 +1,11 @@
 package com.architecture.backend.realtime.objectSync.lock;
 
+import java.util.UUID;
+
 public class ObjectLockDtos {
     public record ObjectLockArguments(
         Integer projectId,
-        Integer objectId,
+        UUID objectId,
         Integer userId,
         String sessionId
     ) {

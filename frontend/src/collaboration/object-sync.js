@@ -11,6 +11,8 @@ import { getObject } from "../three/project/project-state.js";
 import { updateGizmoPosition } from "../three/tools/utils/selection.js";
 
 
+
+/*** 오브젝트 변형 로직 ***/
 /** 발신부 **/
 /* 오브젝트 클릭 시작 */
 export function sendObjectDragStart(projectId, objectId) {
@@ -74,6 +76,41 @@ export function receiveObjectSync(scene) {
         receiveObjectDragEnd
     };
 }
+
+
+
+/*** 오브젝트 생성 로직 ***/
+/** 발신부 **/
+/* 클릭 1차: 오브젝트 생성 */
+export function sendObjectCreateStart(projectId, objectId) {
+    sendSocketMessage({
+        type: 'OBJECT_CREATE_START',
+        projectId,
+        objectId
+    });
+}
+
+/* 미확정 오브젝트 변형 계속 */
+export function sendObjectCreateTransform(projectId, objectId, data) {
+    sendSocketMessage({
+        type: 'OBJECT_CREATE_TRANSFORM',
+        projectId,
+        objectId,
+        data
+    });
+}
+
+/* 클릭 2차: 오브젝트 확정 */
+export function sendObjectCreateEnd(projectId, objectId, data) {
+    sendSocketMessage({
+        type: 'OBJECT_CREATE_END',
+        projectId,
+        objectId,
+        data
+    });
+}
+
+
 
 
 /* 보조 함수 */

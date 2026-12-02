@@ -2,6 +2,7 @@ package com.architecture.backend.project.projectObject;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -19,7 +20,7 @@ public interface ProjectObjectRepository extends JpaRepository<ProjectObjectEnti
     """)
     List<ProjectObjectEntity> findAllObjectsInProject(@Param("projectId") Integer projectId);
 
-    Optional<ProjectObjectEntity> findByProjectIdAndObjectId(Integer projectId, Integer objectId);
+    Optional<ProjectObjectEntity> findByProjectIdAndObjectId(Integer projectId, UUID objectId);
 
     void deleteByProjectId(Integer projectId);
 }

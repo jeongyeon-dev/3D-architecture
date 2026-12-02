@@ -7,6 +7,9 @@ export function createSimulator({
     onObjectDragStart,
     onObjectTransform,
     onObjectDragEnd,
+    onObjectCreateStart,
+    onObjectCreateTransform,
+    onObjectCreateEnd
 } = {}) {
     /* 가변 속성 */
     let activeToolId = '';
@@ -16,7 +19,10 @@ export function createSimulator({
     const scene = createScene({
         onObjectDragStart,
         onObjectTransform,
-        onObjectDragEnd
+        onObjectDragEnd,
+        onObjectCreateStart,
+        onObjectCreateTransform,
+        onObjectCreateEnd
     });
     scene.initialize(projectObjects);
 
@@ -117,6 +123,8 @@ export function createSimulator({
             scene.setFloor(floor);
         },
 
+
+        /** 수신부 **/
         /* 상대 커서 받아서 처리하는 곳 */
         updateRemoteCursor(message) {
             scene.updateRemoteCursor(message);
@@ -128,7 +136,7 @@ export function createSimulator({
             scene.removeRemoteCursor(message);
         },
 
-        /* 오브젝트 동기화: 수신 */
+        /* 동기화: 오브젝트 변형(수신) */
         receiveObjectDragStart(message) {
             scene.receiveObjectDragStart(message);
         },

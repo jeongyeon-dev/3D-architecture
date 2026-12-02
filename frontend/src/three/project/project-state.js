@@ -9,18 +9,9 @@ let nextId = 1;
 let _nextId = 1;
 
 export function addObject(object, existingId){
-    const id = existingId ?? nextId++;
-
-    if (existingId != null) {
-        nextId = Math.max(nextId, existingId + 1);
-    }
-
-    objects.set(id, {
-        ...object,
-        id
+    objects.set(existingId, {
+        ...object
     });
-
-    return id;
 }
 
 export function getObject(id){

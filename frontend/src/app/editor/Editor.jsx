@@ -18,7 +18,10 @@ import {
 import { 
     sendObjectDragStart,
     sendObjectTransform,
-    sendObjectDragEnd
+    sendObjectDragEnd,
+    sendObjectCreateStart,
+    sendObjectCreateTransform,
+    sendObjectCreateEnd
 } from "../../collaboration/object-sync.js";
 
 /* 에디터 화면 구성요소 */
@@ -111,7 +114,7 @@ export default function Editor({ projectId }) {
                         });
                     },
 
-                    /* 오브젝트 동기화 발신 함수 */
+                    /* 동기화: 오브젝트 변형(발신) */
                     onObjectDragStart: ({ objectId }) => {
                         sendObjectDragStart(projectId, objectId);
                     },
@@ -120,6 +123,17 @@ export default function Editor({ projectId }) {
                     },
                     onObjectDragEnd: ({ objectId, data }) => {
                         sendObjectDragEnd(projectId, objectId, data);
+                    },
+
+                    /* 동기화: 오브젝트 생성(발신) */
+                    onObjectCreateStart: ({ objectId }) => {
+                        sendObjectCreateStart(projectId, objectId);
+                    },
+                    onObjectCreateTransform: ({ objectId, data }) => {
+                        sendObjectCreateTransform(projectId, objectId, data);
+                    },
+                    onObjectCreateEnd: ({ objectId, data }) => {
+                        sendObjectCreateEnd(projectId, objectId, data);
                     },
                 });
 

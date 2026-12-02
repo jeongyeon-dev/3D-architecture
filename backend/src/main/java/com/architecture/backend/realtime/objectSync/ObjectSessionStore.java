@@ -1,6 +1,7 @@
 package com.architecture.backend.realtime.objectSync;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.stereotype.Component;
@@ -13,14 +14,13 @@ import tools.jackson.databind.JsonNode;
 public class ObjectSessionStore {
     /* 인 메모리상 저장하는 변형 오브젝트들
        프로젝트ID => 오브젝트ID: 오브젝트 data */
-    private final Map<Integer, Map<Integer, ObjectEditState>>
-            editingObjectsByProject = new ConcurrentHashMap<>();
+    private final Map<Integer, Map<UUID, ObjectEditState>> editingObjectsByProject = new ConcurrentHashMap<>();
 
 
     /* 데이터 넣기: 덮어쓰기 가능 */
     public void putObject(
         Integer projectId,
-        Integer objectId,
+        UUID objectId,
         JsonNode data
     ){
         editingObjectsByProject
@@ -38,9 +38,9 @@ public class ObjectSessionStore {
     /* 데이터 지우기 */
     public void deleteObject(
         Integer projectId,
-        Integer objectId
+        UUID objectId
     ){
-        Map<Integer, ObjectEditState> editingObjects =
+        Map<UUID, ObjectEditState> editingObjects =
             editingObjectsByProject.get(projectId);
 
         if(editingObjects == null){
@@ -59,9 +59,9 @@ public class ObjectSessionStore {
     /* 데이터를 가져오는 함수 */
     public ObjectEditState getObject(
         Integer projectId,
-        Integer objectId
+        UUID objectId
     ) {
-        Map<Integer, ObjectEditState> editingObjects =
+        Map<UUID, ObjectEditState> editingObjects =
             editingObjectsByProject.get(projectId);
 
         if (editingObjects == null) return null;

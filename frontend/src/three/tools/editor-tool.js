@@ -133,7 +133,7 @@ export function createEditorTool({
         createSelectionHighlight(currentSelectedMesh);
         createGizmo(currentSelectedMesh);
 
-        /* drag plane y 위치 설정 */
+        /* 가상 drag plane y 위치 설정 */
         dragPlane = createInvisibleInstance(
             'invisible-plane',
             currentSelectedMesh.position.y
@@ -278,10 +278,14 @@ export function createEditorTool({
         const originalTransformData = message.data;
 
         /* 편집 대상 오브젝트가 거절된 오브젝트라면? => 원상 복구하기 */
-        if(objectId == currentSelecteMesh?.userData.objectId){
+        if(objectId == currentSelectedMesh?.userData.objectId){
             doPrismTransform(currentSelectedMesh, originalTransformData);
             updateGizmoPosition(originalTransformData);
-        }      
+        }    
+        
+        draggingArrow = undefined;
+        draggingMeshData = undefined;
+        dragStartPoint = undefined;
     }
 
 

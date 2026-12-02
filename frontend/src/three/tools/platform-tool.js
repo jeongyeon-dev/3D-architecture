@@ -2,62 +2,74 @@ import { createBuildToolInstance } from '../assets/build-tool-assets.js';
 import { createStructureInstance } from '../assets/structure-assets.js';
 import { PLATFORM_HEIGHT } from '../config.js';
 
-import { addObject, addPlatformMesh, getPlatformObjectMeshes } from "../project/project-state.js";
+import { 
+    addObject, 
+    addPlatformMesh, 
+    getPlatformObjectMeshes 
+} from "../project/project-state.js";
 
 
 export function createPlatformTool({
     scene,
-    gridSize
+    gridSize,
+    onObjectCreateStart,
+    onObjectCreateTransform,
+    onObjectCreateEnd
 }){
     /* 빈 변수들 */
-    const confirmedPlatforms = [];
     let currentStartPoint;
     let currentHoverPoint;
+    let platformCubeMesh;
+    let platformCubeMeshId;
 
 
     /* 가시적 도구 객체들 호출 */
-    const hoverPlatformCube = createBuildToolInstance('hover-platform-cube');
     const hoverPlatformPole = createBuildToolInstance('hover-platform-pole');
-
-    hoverPlatformCube.visible = false;
     hoverPlatformPole.visible = false;
-
-    scene.add(hoverPlatformCube);
     scene.add(hoverPlatformPole);
 
 
-    /* 실시간 좌표 갱신 */
+    /* 그냥 일 때: 실시간 좌표 갱신 */
     function updateHoverPoint(gridX, gridZ){
         currentHoverPoint = { gridX, gridZ };
 
+        /* 클릭 전 => 시작점 실시간 위치 변경 */
         if(!currentStartPoint){
             updateHoverPlatformPole(gridX, gridZ);
             return;
         }      
 
-        /* 두 번째 클릭 시 => 큐브 생성 */
+        /* 클릭 후 => 큐브 실시간 생성 */
         updateHoverPlatformCube();
     }
 
-    /* 클릭하여 hoverPoint 확정 했을 때 */
+    /* 클릭 할 때: 시작 or 확정 수행 */
     function confirmPoint(gridX, gridZ){
-        currentHoverPoint = { gridX, gridZ };
 
+        /* 시작: 큐브를 생성한다 */
         if(!currentStartPoint){
-            currentStartPoint = currentHoverPoint;
+            currentStartPoint = { gridX, gridZ };
+            platformCubeMesh = createStructureInstance('platform-cube');
+            platformCubeMesh.visible = false;
+            scene.add(platformCubeMesh);
+            
             hoverPlatformPole.visible = false;
+
+            /* 소켓에 전송: 생성 시작 */
+            platformCubeMeshId = crypto.randomUUID();
+            onObjectCreateStart?.({ objectId: platformCubeMeshId });
             return;
         }
         
-        /* 이미 startPoint가 있으면 플랫폼 형태를 확정한다 */
+        /* 확정 */
         return commitCurrentBuildParts();
     }
 
     /* 도구 감추기 */
     function hide(){
-        hoverPlatformCube.visible = false;
         hoverPlatformPole.visible = false;
     }
+
 
 
     /* 플랫폼 봉 실시간 위치하기 */
@@ -71,14 +83,22 @@ export function createPlatformTool({
         hoverPlatformPole.visible = true;
     }
 
-    /* 실시간 플랫폼 육면체 변화 수행
-       : 시작 및 끝점으로 육면체 데이터 생성 => mesh에 적용하기 */
+    /* 실시간 플랫폼 육면체 변화 수행: 시작 및 끝점으로 육면체 데이터 생성 => mesh에 적용하기 */
     function updateHoverPlatformCube(){
-        const cubeData 
-            = createCubeData(currentStartPoint, currentHoverPoint);
+        const cubeData = createCubeData(currentStartPoint, currentHoverPoint);
 
-        doCubeTransform(hoverPlatformCube, cubeData);
-        hoverPlatformCube.visible = true;
+        doCubeTransform(platformCubeMesh, cubeData);
+        platformCubeMesh.visible = true;
+
+        /* 소켓에 전송: 생성 중 */
+        onObjectCreateTransform?.({
+            objectId: platformCubeMeshId,
+            data: {
+                id: platformCubeMeshId,
+                type: "platform",
+                data: cubeData
+            }
+        });
     }
 
     function createCubeData(startPoint, endPoint){
@@ -88,8 +108,6 @@ export function createPlatformTool({
         const endWorldZ = endPoint.gridZ * gridSize;
 
         return {
-            id: crypto.randomUUID(),
-
             startPoint: { ...startPoint },
             endPoint: { ...endPoint },
 
@@ -106,29 +124,28 @@ export function createPlatformTool({
 
     /* 건설 확정: hover 객체 없애고 실제 모형 넣기 */
     function commitCurrentBuildParts(){
+        /* 실제 모형 데이터 양식 작성 => 저장*/
         const cubeData = createCubeData(currentStartPoint, currentHoverPoint);
-        const mesh = createStructureInstance('platform-cube');
+        addObject({ type: "platform", data: cubeData}, platformCubeMeshId);
 
-        doCubeTransform(mesh, cubeData);
-        confirmedPlatforms.push(mesh);
-        scene.add(mesh);
+        addPlatformMesh(platformCubeMesh);
+        platformCubeMesh.userData.objectId = platformCubeMeshId;
 
-        hoverPlatformCube.visible = false;
         currentStartPoint = null;
         currentHoverPoint = null;
 
-
-        /* 실제 모형 데이터 양식 작성 => 저장*/
-        const id = addObject({
-            type: "platform",
-            data: cubeData
+        /* 소켓에 전송: 생성 종료 */
+        onObjectCreateEnd?.({
+            objectId: platformCubeMeshId,
+            data: {
+                id: platformCubeMeshId,
+                type: "platform",
+                data: cubeData
+            }
         });
 
-        addPlatformMesh(mesh);
-        mesh.userData.objectId = id;
-
         return {
-            mesh,
+            platformCubeMesh,
             cubeData
         };
     }
