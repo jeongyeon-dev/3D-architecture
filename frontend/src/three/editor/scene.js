@@ -47,7 +47,10 @@ import {
 } from './components/remote-cursor.js';
 
 /* 동기화 관리 */
-import { receiveObjectSync } from '../../collaboration/object-sync.js';
+import { 
+    receiveObjectSync,
+    receiveObjectCreateSync 
+} from '../../collaboration/object-sync.js';
 
 export function createScene({
     onObjectDragStart,
@@ -108,9 +111,16 @@ export function createScene({
         editor: () => editorTool?.hide(),
     }
 
-    /* 동기화(수신부) 도구 생성: 오브젝트 변형 */
+    /* 동기화(수신부) 도구 생성 */
     const objectSync = receiveObjectSync(scene);
+    const objectCreateSync = receiveObjectCreateSync(scene, {
+        onPlatformCreated(data) {
+             drawGrid(data);
+        }
+    });
 
+
+    
     /* raycasting 및 건설 오브젝트 추가하는 부분들 */
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
@@ -666,7 +676,13 @@ export function createScene({
         receiveObjectDragStart: objectSync.receiveObjectDragStart,
         receiveObjectTransform: objectSync.receiveObjectTransform,
         receiveObjectDragEnd: objectSync.receiveObjectDragEnd,
+
+        /* 동기화: 오브젝스 생성 수신하기 */
+        receiveObjectCreateStart: objectCreateSync.receiveObjectCreateStart,
+        receiveObjectCreateTransform: objectCreateSync.receiveObjectCreateTransform,
+        receiveObjectCreateEnd: objectCreateSync.receiveObjectCreateEnd,
         
+        /* 동기화: 락 거절 */
         receiveObjectLockDenied
     }
 }

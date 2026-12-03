@@ -1,11 +1,19 @@
 import { sendSocketMessage } from "./project-socket";
 
 
-/* 오브젝트 조작 본체 로직들 */
-import { doPrismTransform } from "../three/tools/roof-tool";
+/* mesh 생성하기 */
+import { createStructureInstance } from "../three/assets/structure-assets.js";
 
-/* 프론트 오브젝트 데이터: 동기화용 */
-import { getObject } from "../three/project/project-state.js";
+/* mesh 변형하기 */
+import { doPrismTransform } from "../three/tools/roof-tool";
+import { doCubeTransform } from "../three/tools/platform-tool.js";
+
+/* mesh를 로컬과 동기화 하기 */
+import { 
+    getObject,
+    addObject,
+    addPlatformMesh
+} from "../three/project/project-state.js";
 
 /* gizmo 동기화용 */
 import { updateGizmoPosition } from "../three/tools/utils/selection.js";
@@ -54,6 +62,7 @@ export function receiveObjectSync(scene) {
 
     function receiveObjectTransform(message) {
         if(mesh != null){
+            /* 현재 prism만 될 뿐, 추후 분기를 설정해야 함 */
             doPrismTransform(mesh, message.data);
             updateGizmoPosition(message.data);
         }
@@ -110,6 +119,71 @@ export function sendObjectCreateEnd(projectId, objectId, data) {
     });
 }
 
+
+/* 수신부 */
+export function receiveObjectCreateSync(scene, { onPlatformCreated }) {
+    /* 동시에 여러 개를 수신할 수 있음 */
+    const creatingMeshes = new Map();
+
+    function receiveObjectCreateStart(message) {
+        creatingMeshes.set(message.object_id, null);
+    }
+
+    function receiveObjectCreateTransform(message) {        
+        /* 받아오는 오브젝트 타입에 따라 적용 */
+        const objectId = message.object_id;
+        const objectType = message.data.type;
+        const objectData = message.data.data;
+
+        
+        /* 만약 mesh가 scene에 없을 경우 해당 mesh를 넣는다 */
+        let mesh = creatingMeshes.get(objectId);
+        
+        if (!mesh) {
+            switch (objectType) {
+                case "platform":
+                    mesh = createStructureInstance("platform-cube");
+                    scene.add(mesh);
+                    break;
+            }
+
+            creatingMeshes.set(objectId, mesh);
+        }
+
+        /* 여긴 지속 생성 부문 */
+        switch (objectType) {
+            case "platform":
+                doCubeTransform(mesh, objectData);
+                break;
+        }
+    }
+
+    function receiveObjectCreateEnd(message) {
+        const objectId = message.object_id;
+        const object = message.data;
+        const mesh = creatingMeshes.get(objectId);
+
+        if (!mesh) return;
+
+        mesh.userData.objectId = objectId;
+
+        /* 로컬에 추가하고, 임시 전달부(creatingMeshes)에선 삭제 */
+        addObject({type: object.type, data: object.data}, objectId);
+        creatingMeshes.delete(objectId);
+
+        /* 생성 완료된 object가 플랫폼이라면? => 위에 grid를 그린다 */
+        if (object.type === "platform") {
+            addPlatformMesh(mesh);
+            onPlatformCreated?.(object.data);
+        }
+    }
+
+    return {
+        receiveObjectCreateStart,
+        receiveObjectCreateTransform,
+        receiveObjectCreateEnd
+    };
+}
 
 
 

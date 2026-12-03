@@ -147,7 +147,18 @@ export function createSimulator({
             scene.receiveObjectDragEnd(message);
         },
 
-        /* 락 관련 */
+        /* 동기화: 오브젝트 생성(수신) */
+        receiveObjectCreateStart(message) {
+            scene.receiveObjectCreateStart(message);
+        },
+        receiveObjectCreateTransform(message) {
+            scene.receiveObjectCreateTransform(message);
+        },
+        receiveObjectCreateEnd(message) {
+            scene.receiveObjectCreateEnd(message);
+        },
+
+        /* 동기화: 락 거절 */
         receiveObjectLockDenied(message){
             scene.receiveObjectLockDenied(message);
         }

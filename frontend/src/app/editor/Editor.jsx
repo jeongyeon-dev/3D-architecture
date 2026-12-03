@@ -61,7 +61,7 @@ export default function Editor({ projectId }) {
                             simulatorRef.current?.removeRemoteCursor(message);
                             break;
 
-                        /* 오브젝트 동기화 수신 */
+                        /* 오브젝트 변형 동기화 수신 */
                         case "OBJECT_DRAG_START":
                             simulatorRef.current?.receiveObjectDragStart(message);
                             break;
@@ -70,6 +70,17 @@ export default function Editor({ projectId }) {
                             break;
                         case "OBJECT_DRAG_END":
                             simulatorRef.current?.receiveObjectDragEnd(message);
+                            break;
+
+                        /* 오브젝트 생성 동기화 수신 */
+                        case "OBJECT_CREATE_START":
+                            simulatorRef.current?.receiveObjectCreateStart(message);
+                            break;
+                        case "OBJECT_CREATE_TRANSFORM":
+                            simulatorRef.current?.receiveObjectCreateTransform(message);
+                            break;
+                        case "OBJECT_CREATE_END":
+                            simulatorRef.current?.receiveObjectCreateEnd(message);
                             break;
 
                         /* 오브젝트 LOCK으로 접근 실패 시 */

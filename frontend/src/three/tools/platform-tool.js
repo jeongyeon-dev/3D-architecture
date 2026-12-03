@@ -178,7 +178,7 @@ export function loadPlatform(scene, data, objectId){
 
 
 /* 공통 함수 */
-function doCubeTransform(mesh, cubeData){
+export function doCubeTransform(mesh, cubeData){
     mesh.position.set(
         cubeData.midX,
         cubeData.height / 2,
