@@ -1,7 +1,8 @@
-import { createBuildToolInstance } from '../assets/build-tool-assets.js';
-import { createStructureInstance } from '../assets/structure-assets.js';
 import { WALL_HEIGHT, GRID_SIZE_M, WALL_THICKNESS } from '../config.js';
-import { calculateMiterWalls } from './utils/miter-calculator.js';
+
+import { createBuildToolInstance } from '../assets/build-tool-assets.js';
+import { createStructureInstance, createWallGeometry } from '../assets/structure-assets.js';
+import { calculateMiterWall } from './utils/miter-calculator.js';
 import { snapHoverPoint } from './utils/snapper.js';
 
 import { addObject, getObjectsByType } from "../project/project-state.js";
@@ -11,14 +12,19 @@ export function createWallTool({
     scene,
     gridSize
 }){
-    /* 변수 및 객체들 */
-    let confirmedPoints = [];
-    const confirmedWalls = [];
-    let currentBuildParts = [];
-    let confirmedWallData = [];
-    
-    let currentStartPoint;
-    let currentHoverPoint;
+    /* 인접 벽 정보를 저장하는 자료구조 */
+    const wallDataMap = new Map();       // wallId → wallData
+    const adjacencyMap = new Map();      // pointKey → Set<wallId>
+    const wallMeshMap = new Map();       // wallId → Mesh
+
+    /* 변수 및 객체들 */  
+    let previousPoint;
+    let currentPoint;
+
+    let currentWallData;
+    let previousWallData;
+
+    let currentWallMesh;
 
     /* 다음 객체를 생성한다:
        벽 건설 봉
@@ -27,20 +33,17 @@ export function createWallTool({
     const hoverWallFace = createBuildToolInstance('hover-wall-face');
 
     hoverWallPole.visible = false;
-    hoverWallFace.visible = false;
     
     scene.add(hoverWallPole);
-    scene.add(hoverWallFace);
 
     function hide() {
         hoverWallPole.visible = false;
-        hoverWallFace.visible = false;
     }
 
-    /* 예측 건설 지점 지속적으로 바꾸기 */
+    /* 그냥 일 때: 커서 추적 */
     function updateHoverPoint(gridX, gridZ, gridY){
         /* snap 적용 */
-        const lastPoint = currentStartPoint;
+        const lastPoint = previousPoint;
 
         let snappedPoint = {
             gridX,
@@ -52,141 +55,147 @@ export function createWallTool({
             snappedPoint = snapHoverPoint(lastPoint, gridX, gridZ, gridY);
         }
 
-        currentHoverPoint = snappedPoint;
+        currentPoint = snappedPoint;
         updateHoverWallPole(
             snappedPoint.gridX, 
             snappedPoint.gridZ, 
             snappedPoint.gridY
         );
-        updateHoverWallFace(snappedPoint.gridY);
+        updateCurrentWallFace(snappedPoint.gridY);
     }
+
+
+    /* 클릭 할 때: 확정 */
+    function confirmPoint(gridX, gridZ, gridY){
+        /* 현 좌표를 클릭한 좌표로 저장 */
+        const clickedPoint = currentPoint
+            ? { ...currentPoint }
+            : { gridX, gridZ, gridY };
+
+        
+        /* 사전에 앞서 이미 존재한 지점인지 확인 */
+        const existingPoint = findExistingPoint(clickedPoint);    
+        
+
+        /* 첫 번째 클릭: previousPoint에 등록 */
+        if (!previousPoint) {
+            previousPoint = { ...clickedPoint };
+            if(currentWallMesh == null){
+                currentWallMesh = createStructureInstance('wall-face', null);
+                scene.add(currentWallMesh);
+            }
+            return;
+        }
+            
+        /* 두 번째 이상 클릭: previous + current + next? => 벽 생성 */
+        if(previousPoint && !isSamePoint(previousPoint, clickedPoint)){
+            currentWallData = createWallData(previousPoint, clickedPoint);
+            const { previousWall, nextWall } = getAdjacentWalls(currentWallData);
+            const currentMiterWallData = calculateMiterWall(
+                    previousWall, 
+                    currentWallData, 
+                    nextWall, 
+                    GRID_SIZE_M, 
+                    WALL_THICKNESS
+                );
+            let wall = createStructureInstance('wall-face', currentMiterWallData); 
+            
+            /* 벽 등록 => 인접 벽 수정 => 바톤 터치 */
+            registerWall(currentWallData, wall);
+            updateWallAndAdjacent(currentWallData);
+            previousWallData = currentWallData;                     
+            
+            scene.add(wall);
+        }
+
+        /* 마지막 클릭: 기존 벽 점과 동일한 점에 찍었을 경우 */
+        if(existingPoint){
+            previousPoint = undefined;
+            currentPoint = undefined;
+
+            hide();
+            return { 
+                finished: true 
+            };
+        }
+
+
+        previousPoint = currentPoint;
+        return { finished: false }
+    }
+
+
 
     /* 벽 건설 봉을 지속적으로 바꾸기 */
     function updateHoverWallPole(gridX, gridZ, gridY){
         hoverWallPole.position.set(
             gridX * gridSize,
-            (WALL_HEIGHT / 2) + (gridY * 0.1),
-            gridZ * gridSize            
+            gridY * 0.1,
+            gridZ * gridSize          
         );
 
         hoverWallPole.visible = true;
     }
 
-    /* 벽 건설 면을 지속적으로 바꾸기 */
-    function updateHoverWallFace(){
+    /* 현재 벽 면을 지속적으로 바꾸기 */
+    function updateCurrentWallFace(){
         const segment = getCurrentSegment();
-
-        if(!segment){
-            hoverWallFace.visible = false;
+        if (!segment) {
+            if (currentWallMesh) {
+                currentWallMesh.visible = false;
+            }
             return;
         }
-
-        const wallData = createWallData(
-            segment.startPoint,
-            segment.endPoint
-        );
-
-        doWallTransform(hoverWallFace, wallData);
-        hoverWallFace.visible = true;
-    }
-
-
-    /* 실제 지점으로 확정하기 */
-    function confirmPoint(gridX, gridZ, gridY){
-        const startPoint = currentStartPoint;  
-        const endPoint = currentHoverPoint
-            ? { ...currentHoverPoint }
-            : { gridX, gridZ, gridY };
         
-        /* 기존에 있는 봉과 겹치는지 확인 */
-        const existingPoint = confirmedPoints.find(point =>
-            isSamePoint(point, endPoint)
-        );
+        const currentWallData = createWallData(segment.startPoint,segment.endPoint);
 
-        /* 임시 코드 */
-        if (existingPoint && !startPoint) {
-            currentStartPoint = existingPoint;
-            currentHoverPoint = { ...existingPoint };
-
-            return { finished: false };
-        }
-            
-        /* 벽 박아놓기 */
-        if(startPoint && !isSamePoint(startPoint, endPoint)){
-            let wall = createBuildToolInstance('hover-wall-face');      
-            const wallData = createWallData(startPoint, endPoint);
-            
-            doWallTransform(wall, wallData);
-            
-            currentBuildParts.push({
-                assetId: 'wall-face',
-                data: wallData,
-                toolMesh: wall
-            });
-
-            scene.add(wall);
-        }
-
-        /* 봉이 겹친다면? => 종료 및 실제 벽 생성 */
-        if(existingPoint){
-            commitCurrentBuildParts();
-
-            currentStartPoint = undefined;
-            currentHoverPoint = undefined;
-
-            hide();
-            return { finished: true };
-        }
-
-        const marker = createBuildToolInstance('hover-wall-pole');
-
-        marker.position.set(
-            endPoint.gridX * gridSize,
-            (WALL_HEIGHT / 2) + (endPoint.gridY * 0.1),
-            endPoint.gridZ * gridSize
-        );
-
-        confirmedPoints.push(endPoint);
-        currentStartPoint = endPoint;
-        currentBuildParts.push({
-            toolMesh: marker
-        });
-        scene.add(marker);
-
-        return { finished: false }
+        /* 기하학적 정보 처리 */
+        doWallTransform(currentWallData);
     }
-
     
     /* 바로 이전의 실제 지점 불러오기 */
     function getLastConfirmedPoint() {
-        return confirmedPoints.at(-1);
+        // confirmedPoints.at(-1)
+        return ;
     }
 
     /* 바로 이전 - 현재 후보 간의 점 간격(segment) 불러오기 */
     function getCurrentSegment() {
-        if (!currentStartPoint || !currentHoverPoint) {
+        if (!previousPoint || !currentPoint|| isSamePoint(previousPoint, currentPoint)) {
             return undefined;
         }
 
         return {
-            startPoint: currentStartPoint,
-            endPoint: currentHoverPoint
+            startPoint: previousPoint,
+            endPoint: currentPoint
         };
     }
 
-    /* 인자값을 통해 실제 벽 mesh을 변형시키는 함수 */
-    function doWallTransform(mesh, wallData){
-        /* 해당 mesh에 적용한다 */
-        mesh.position.set(
-            wallData.midX,
-            (wallData.height / 2) + wallData.midY,
-            wallData.midZ
+    /* 실시간: 벽 mesh 변형 함수 */
+    function doWallTransform(currentWallData){
+        currentWallMesh.visible = true;
+        const { previousWall, nextWall } = getAdjacentWalls(currentWallData);
+
+        updateWallGeometry(
+            currentWallData,
+            currentWallMesh
         );
 
-        mesh.scale.set(wallData.wallLength, 1, 1);
-        mesh.rotation.set(0, wallData.rotationY, 0);
+        if (previousWall) {
+            updateWallGeometry(
+                previousWall,
+                wallMeshMap.get(previousWall.id),
+                currentWallData
+            );
+        }
 
-        mesh.visible = true;
+        if (nextWall) {
+            updateWallGeometry(
+                nextWall,
+                wallMeshMap.get(nextWall.id),
+                currentWallData
+            );
+        }
     }
 
     /* 벽 좌표 데이터 생성기*/
@@ -228,56 +237,140 @@ export function createWallTool({
             a.gridY === b.gridY
         );
     }
-
-    /* 실제 구조물로 만듦 */
-    function commitCurrentBuildParts() {
-        /* 임시 wall data만 파싱하여 가져오기 */
-        const wallDataList = currentBuildParts
-            .filter(part => part.assetId === 'wall-face')
-            .map(part => part.data);
-
-        const caculatedWallGeometries 
-            = calculateMiterWalls(
-                wallDataList, 
-                GRID_SIZE_M,
-                WALL_THICKNESS
-            );
-
-        for(const wallGeometry of caculatedWallGeometries){
-            const mesh = createStructureInstance('wall-face', wallGeometry);   
-            confirmedWalls.push(wallGeometry);
-            
-            const id = addObject({
-                type: 'wall-face',
-                data: wallGeometry
-            });
-
-            mesh.userData.objectId = id;
-
-            scene.add(mesh);
-        }
-
-        /* hover 객체 지우기 */
-        for (const part of currentBuildParts) {
-            scene.remove(part.toolMesh);
-        }
-
-        /* 마지막에 벽 좌표 데이터 넣기 */
-        addObject({
-            type: 'wall-data',
-            data: wallDataList
-        });
-
-        confirmedWallData.push(...wallDataList);
-        currentBuildParts = [];
-    }
-
-    
+  
     /* 내부 데이터 가져오기 함수 */
     function getWallData(){
         const data = getObjectsByType('wall-data');
         return data.flatMap(object => object.data);
     }
+
+
+
+    /** 인접 벽을 찾고 mesh를 재계산 하는 함수들 **/
+    function updateWallGeometry(
+        wallData, 
+        wallMesh, 
+        hoverWall = null
+    ) {
+        let  { previousWall, nextWall } = getAdjacentWalls(wallData);
+
+        if (hoverWall) {
+            const touchesStart =
+                isSamePoint(wallData.startPoint, hoverWall.startPoint) ||
+                isSamePoint(wallData.startPoint, hoverWall.endPoint);
+
+            const touchesEnd =
+                isSamePoint(wallData.endPoint, hoverWall.startPoint) ||
+                isSamePoint(wallData.endPoint, hoverWall.endPoint);
+
+            if (touchesStart) previousWall = hoverWall;
+            if (touchesEnd) nextWall = hoverWall;
+        }
+
+        const miterData = calculateMiterWall(
+            previousWall,
+            wallData,
+            nextWall,
+            GRID_SIZE_M,
+            WALL_THICKNESS
+        );
+
+        const nextGeometry = createWallGeometry(miterData);
+
+        wallMesh.geometry.dispose();
+        wallMesh.geometry = nextGeometry;
+        wallMesh.visible = true;
+    }
+
+    /* 인접 벽 mesh 함께 변형 */
+    function updateWallAndAdjacent(currentWallData) {
+        const {
+            previousWall,
+            nextWall
+        } = getAdjacentWalls(currentWallData);
+
+        updateWallGeometry(
+            currentWallData,
+            wallMeshMap.get(currentWallData.id)
+        );
+
+        if (previousWall) {
+            updateWallGeometry(
+                previousWall,
+                wallMeshMap.get(previousWall.id)
+            );
+        }
+
+        if (nextWall) {
+            updateWallGeometry(
+                nextWall,
+                wallMeshMap.get(nextWall.id)
+            );
+        }
+    }
+
+
+    /** 인접 벽 자료구조 접근 및 활용 함수들 **/
+    /* 키 산출하기 */
+    function getPointKey(point) {
+        return `${point.gridX}:${point.gridY}:${point.gridZ}`;
+    }
+
+    /* 벽 등록하기 */
+    function registerWall(wallData, wallMesh) {
+        const wallId = wallData.id;
+
+        wallDataMap.set(wallId, wallData);
+        wallMeshMap.set(wallId, wallMesh);
+
+        const startKey = getPointKey(wallData.startPoint);
+        const endKey = getPointKey(wallData.endPoint);
+
+        if (!adjacencyMap.has(startKey)) {
+            adjacencyMap.set(startKey, new Set());
+        }
+
+        if (!adjacencyMap.has(endKey)) {
+            adjacencyMap.set(endKey, new Set());
+        }
+
+        adjacencyMap.get(startKey).add(wallId);
+        adjacencyMap.get(endKey).add(wallId);
+    }
+
+    /* 인접 벽 찾기 */
+    function getAdjacentWalls(wallData) {
+        const wallId = wallData.id;
+
+        const startKey = getPointKey(wallData.startPoint);
+        const endKey = getPointKey(wallData.endPoint);
+
+        const previousWallId = [...(adjacencyMap.get(startKey) ?? [])]
+            .find(id => id !== wallId);
+
+        const nextWallId = [...(adjacencyMap.get(endKey) ?? [])]
+            .find(id => id !== wallId);
+
+        return {
+            previousWall: previousWallId
+                ? wallDataMap.get(previousWallId)
+                : null,
+
+            nextWall: nextWallId
+                ? wallDataMap.get(nextWallId)
+                : null
+        };
+    }
+
+    /* 판별: 기존에 벽이 위치한 꼭지점인지 */
+    function findExistingPoint(point) {
+        const pointKey = getPointKey(point);
+
+        return adjacencyMap.has(pointKey)
+            ? { ...point }
+            : undefined;
+    }
+
 
     return {
         hide,

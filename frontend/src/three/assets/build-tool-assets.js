@@ -15,7 +15,12 @@ import {
 } from './util/geometry-calculator.js';
 
 
-const hoverWallPoleGeometry = new THREE.CylinderGeometry(0.08, 0.08, WALL_HEIGHT);
+/* 임시: 나중에 뺄 필요 */
+const coneHeight = 0.2;
+const poleHeight = WALL_HEIGHT - coneHeight;
+
+const hoverWallPoleGeometry = new THREE.CylinderGeometry(0.04, 0.04, poleHeight);
+const hoverWallConeGeometry = new THREE.ConeGeometry(0.12, coneHeight, 16)
 const hoverWallFaceGeometry = new THREE.BoxGeometry(1, WALL_HEIGHT, 0.16);
 
 const hoverPlatformPoleGeometry = new THREE.CylinderGeometry(0.08, 0.08, PLATFORM_HEIGHT);
@@ -76,10 +81,21 @@ const windowLineMaterial = new THREE.LineBasicMaterial({
 
 const assets = {
     'hover-wall-pole': () => {
-        const mesh = new THREE.Mesh(hoverWallPoleGeometry, nodeMaterial); 
-        mesh.userData = { id: 'hover-wall-pole' };
-        mesh.renderOrder = 2;
-        return mesh;
+        const group = new THREE.Group();
+
+        const pole = new THREE.Mesh(hoverWallPoleGeometry, nodeMaterial); 
+        const cone = new THREE.Mesh(hoverWallConeGeometry, nodeMaterial);
+        
+        pole.position.y = coneHeight + poleHeight / 2;
+        
+        cone.rotation.x = Math.PI;
+        cone.position.y = coneHeight / 2;
+
+        group.add(pole);
+        group.add(cone);
+        
+        group.renderOrder = 999;
+        return group;
     },
     'hover-wall-face': () => {
         const outline = new THREE.LineSegments(

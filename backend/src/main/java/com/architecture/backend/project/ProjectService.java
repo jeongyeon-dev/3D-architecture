@@ -222,6 +222,7 @@ public class ProjectService {
 
 
 
+    /** 내부 함수들 **/
     /* 특정 projectId + userId 기반으로 해당 유저 권한 찾기 */
     private ProjectMemberEntity getMember(Integer userId, Integer projectId){   
         return projectMemberRepository.findByProject_IdAndUser_Id(projectId, userId).orElse(null);
@@ -239,7 +240,7 @@ public class ProjectService {
     private UUID getObjectId(JsonNode object) {
         JsonNode id = object.get("id");
 
-        if (id != null && id.isTextual()) {
+        if (id != null && id.isString()) {
             return UUID.fromString(id.asString());
         }
 

@@ -15,7 +15,6 @@ import { createWindowTool } from '../tools/window-tool.js';
 
 import { createEditorTool } from '../tools/editor-tool.js';
 
-import { calculateMiterWalls } from '../tools/utils/miter-calculator.js';
 import { getGizmoRaycastTargets } from '../tools/utils/selection.js';
 import { loadProject } from '../project/project-loader.js';
 
@@ -550,32 +549,32 @@ export function createScene({
        → 안쪽 구간만 grid에 다시 넣기. */
     function updateGridScope(currentFloorY){
         // 수정 필요! 바로 아래
-        const wallDataList = wallTool.getWallData();
-        const supportWalls = wallDataList.filter((wallData) => {
-            const wallTopY = wallData.midY + wallData.height;
+        // const wallDataList = wallTool.getWallData();
+        // const supportWalls = wallDataList.filter((wallData) => {
+        //     const wallTopY = wallData.midY + wallData.height;
 
-            return Math.abs(wallTopY - currentFloorY) < 0.001;
-        });
+        //     return Math.abs(wallTopY - currentFloorY) < 0.001;
+        // });
 
         clearUpperFloorGrid();
 
-        if (supportWalls.length === 0) {
-            return;
-        }
+        // if (supportWalls.length === 0) {
+        //     return;
+        // }
 
         /* 벽을 기준으로 grid를 그릴 scope 만들기: Miter 연산 사용 */
-        const miterWalls = calculateMiterWalls(
-            supportWalls,
-            GRID_SIZE_M, 
-            GRID_OUTER_RANGE * 2
-        );
+        // const miterWalls = calculateMiterWalls(
+        //     supportWalls,
+        //     GRID_SIZE_M, 
+        //     GRID_OUTER_RANGE * 2
+        // );
 
-        const polygons = miterWalls.map((wall) => [
-            wall.startLeft,
-            wall.endLeft,
-            wall.endRight,
-            wall.startRight
-        ]);
+        // const polygons = miterWalls.map((wall) => [
+        //     wall.startLeft,
+        //     wall.endLeft,
+        //     wall.endRight,
+        //     wall.startRight
+        // ]);
 
         upperFloorGrid = createGrid(
             LAND_SIZE_M,
@@ -595,7 +594,7 @@ export function createScene({
             return mesh;
         });
 
-        clipGrid(upperFloorGrid, polygons);
+        // clipGrid(upperFloorGrid, polygons);
         scene.add(upperFloorGrid);
     }
 

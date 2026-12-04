@@ -10,93 +10,61 @@
            endRight:   { x, z }
        }
    ] */
-export function calculateMiterWalls(
-    wallDataList,
-    gridSize, 
+
+/* 
+ * 4가지 경우가 가능하다:
+ * previousWall 없음 + nextWall 없음 → 양쪽 직각
+ * previousWall 있음 + nextWall 없음 → 시작 Miter, 끝 직각
+ * previousWall 없음 + nextWall 있음 → 시작 직각, 끝 Miter
+ * previousWall 있음 + nextWall 있음 → 양쪽 Miter  
+ */
+export function calculateMiterWall(
+    previousWall,
+    currentWall,
+    nextWall,
+    gridSize,
     wallThickness
 ) {
+    const startJoin = previousWall
+        ? calculateMiterJoin(
+            previousWall,
+            currentWall,
+            currentWall.startPoint,
+            gridSize,
+            wallThickness
+        )
+        : calculateStraightEnd(
+            currentWall,
+            currentWall.startPoint,
+            gridSize,
+            wallThickness
+        );
 
-    /* 계산된 좌표를 반환하는 빈 객체 */
-    const calculatedWalls = [];
+    const endJoin = nextWall
+        ? calculateMiterJoin(
+            currentWall,
+            nextWall,
+            currentWall.endPoint,
+            gridSize,
+            wallThickness
+        )
+        : calculateStraightEnd(
+            currentWall,
+            currentWall.endPoint,
+            gridSize,
+            wallThickness
+        );
 
-    if (wallDataList.length === 0) {
-        return calculatedWalls;
-    }
+    return {
+        wallId: currentWall.id,
+        baseY: currentWall.midY,
 
-    /* 벽 둘래가 닫혀 있다면? => 각 끝의 벽들도 접하고 있음 */
-    const firstWall = wallDataList[0];
-    const lastWall = wallDataList.at(-1);
+        startLeft: startJoin.leftPoint,
+        startRight: startJoin.rightPoint,
 
-    const isClosed = isSamePoint(
-        firstWall.startPoint,
-        lastWall.endPoint
-    );
-    
-    /* 순회하면서 각각 계산 */
-    for (let index = 0; index < wallDataList.length; index++) {
-        const wallData = wallDataList[index];
-
-        let previousWall;
-        let nextWall;
-
-        if (index > 0) {
-            previousWall = wallDataList[index - 1];
-        } else if (isClosed) {
-            previousWall = lastWall;
-        }
-
-        if (index < wallDataList.length - 1) {
-            nextWall = wallDataList[index + 1];
-        } else if (isClosed) {
-            nextWall = firstWall;
-        }
-
-        const startJoin = previousWall
-            ? calculateMiterJoin(
-                previousWall,
-                wallData,
-                wallData.startPoint,
-                gridSize,
-                wallThickness
-            )
-            : calculateStraightEnd(
-                wallData,
-                wallData.startPoint,
-                gridSize,
-                wallThickness
-            );
-
-        const endJoin = nextWall
-            ? calculateMiterJoin(
-                wallData,
-                nextWall,
-                wallData.endPoint,
-                gridSize,
-                wallThickness
-            )
-            : calculateStraightEnd(
-                wallData,
-                wallData.endPoint,
-                gridSize,
-                wallThickness
-            );
-
-        /* 계산된 한 벽의 좌표 객체를 push */
-        const calculatedWall = {
-            wallId: wallData.id,
-            baseY: wallData.midY,
-
-            startLeft: startJoin.leftPoint,
-            startRight: startJoin.rightPoint,
-
-            endLeft: endJoin.leftPoint,
-            endRight: endJoin.rightPoint
-        };
-
-        calculatedWalls.push(calculatedWall);
-    }
-
-    return calculatedWalls;
+        endLeft: endJoin.leftPoint,
+        endRight: endJoin.rightPoint
+    };
 }
 
 

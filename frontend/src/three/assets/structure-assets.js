@@ -38,20 +38,28 @@ const windowFrameMaterial = new THREE.MeshStandardMaterial({
 });
 
 const assets = {
+    /* miter가 적용된 기존 원벽 */
     'wall-face': (wallData) => {
-        const material = new THREE.MeshStandardMaterial({ 
+        const material = new THREE.MeshStandardMaterial({
             color: '#f1f1f1',
             roughness: 0.85,
             metalness: 0.1
         });
-        const geometry = createWallGeometry(wallData);
+
+        const geometry = wallData
+            ? createWallGeometry(wallData)
+            : new THREE.BufferGeometry();
+
         const mesh = new THREE.Mesh(geometry, material);
-        
+
+        mesh.visible = Boolean(wallData);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         mesh.userData = { id: 'wall-face' };
+
         return mesh;
     },
+    /* 원벽을 쪼갠 벽 절편들 */
     'wall-segment': (segmentData) => {
         const material = new THREE.MeshStandardMaterial({ 
             color: '#f1f1f1',
@@ -168,8 +176,8 @@ export function updateWallSegmentInstance(mesh, segmentData) {
     applyWallSegmentTransform(mesh, segmentData);
 }
 
-/* 벽 geometry 계산 함수 */
-function createWallGeometry(wallData) {
+/* miter 계산된 좌표 => 벽 geometry 산출 */
+export function createWallGeometry(wallData) {
     const {
         startLeft,
         startRight,
