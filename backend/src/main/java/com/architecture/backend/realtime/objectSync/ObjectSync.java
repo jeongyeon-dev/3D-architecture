@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import com.architecture.backend.config.ResourceNotFoundException;
 import com.architecture.backend.project.projectObject.ProjectObjectEntity;
 import com.architecture.backend.project.projectObject.ProjectObjectRepository;
+import com.architecture.backend.project.projectObjectRelation.ProjectObjectRelationService;
 import com.architecture.backend.realtime.objectSync.ObjectDtos.ObjectSyncMessage;
 import com.architecture.backend.realtime.objectSync.lock.ObjectLockManager;
 import com.architecture.backend.realtime.objectSync.lock.ObjectLockDtos.ObjectLockArguments;
@@ -23,6 +24,8 @@ public class ObjectSync {
     private final ObjectSessionStore objectSessionStore;
     private final ProjectObjectRepository projectObjectRepository;
 
+    /* 오브젝트 간 관계 정보를 저장하기 위해 */
+    private final ProjectObjectRelationService projectObjectRelationService;
 
 
     /** 오브젝트 변형 로직 **/

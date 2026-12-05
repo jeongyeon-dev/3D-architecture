@@ -13,4 +13,17 @@ public final class ProjectObjectRelationDtos {
         String relationType
     ) {
     }
+
+    public record RelationDeleteRequest(
+        Integer projectId,
+        Integer childObjectId
+    ) {
+    }    
+
+    public record ChildRelationResponse(
+        Integer childObjectId,
+        Integer depth,
+        String relationType
+    ){
+    }
 }

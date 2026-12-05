@@ -1,52 +1,109 @@
 package com.architecture.backend.realtime.objectSync.lock;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.stereotype.Component;
 
+import com.architecture.backend.project.projectObject.ProjectObjectEntity;
+import com.architecture.backend.project.projectObject.ProjectObjectRepository;
+import com.architecture.backend.project.projectObjectRelation.ProjectObjectRelationService;
+import com.architecture.backend.project.projectObjectRelation.ProjectObjectRelationDtos.ChildRelationResponse;
 import com.architecture.backend.realtime.objectSync.lock.ObjectLockDtos.ObjectLockArguments;
 
+import lombok.RequiredArgsConstructor;
+
 @Component 
+@RequiredArgsConstructor 
 public class ObjectLockManager {
+    /* 락 계층 구성을 위한 것들 */
+    private final ProjectObjectRelationService projectObjectRelationService;
+    private final ProjectObjectRepository projectObjectRepository;
+
     /* 락을 저장하는 객체 */
     private final Map<ObjectLockKey, ObjectLockState> locks = new ConcurrentHashMap<>();
+    private final Object lockMonitor = new Object();
+
+
 
     /* 락 획득 시도하는 함수 */
     public boolean tryAcquire(ObjectLockArguments arguments){
-        ObjectLockKey attemptKey = new ObjectLockKey(
+        /* 오브젝트를 조작하는데 필요한 모든 "필요 키"들 */
+        List<ObjectLockKey> attemptKeys = new ArrayList<>();
+
+        /* root인 부모 키를 list에 추가 */
+        ObjectLockKey parentAttemptKey = new ObjectLockKey(
                 arguments.projectId(), 
                 arguments.objectId()
             );
+        attemptKeys.add(parentAttemptKey);
 
-        /* 이미 누군가 획득했다면? */
-        AtomicBoolean acquired = new AtomicBoolean(false);
+
+        /* 
+         * 해당 root가 DB에 영속화 되어 있으면? => 이미 누군가 생성한 object이므로 child 존재 가능
+         * child인 자식 키를 list에 추가 
+         */
+        Optional<ProjectObjectEntity> parentObject 
+            = projectObjectRepository.findByObjectId(arguments.objectId());
+        
+        if(parentObject.isPresent()){
+            /* relation => UUID => childKey 조립 과정 */
+            List<ChildRelationResponse> childRelations 
+                = projectObjectRelationService.getChildRelations(
+                    arguments.projectId(), 
+                    parentObject.get().getId()
+                ); 
+            List<UUID> childObjectUUIDs = projectObjectRelationService.getObjectUUIDs(childRelations);  
+            List<ObjectLockKey> childAtteptKeys = childObjectUUIDs.stream()
+                    .map(objectUUID -> new ObjectLockKey(
+                        arguments.projectId(),
+                        objectUUID
+                    ))
+                    .toList();
+             
+            /* attemptKeys에 삽입 */
+            attemptKeys.addAll(childAtteptKeys);
+        }
+
+
+        /** 락 획득 및 판별하는 단계 **/
         Instant now = Instant.now();
 
-        locks.compute(attemptKey, (currentKey, currentState) -> {
-            /* 획득 가능 여부 측정하기 */
-            boolean available =
-                currentState == null ||
-                isExpired(currentState, now) ||
-                isSameOwner(currentState, arguments);
+        synchronized (lockMonitor){
+            /* 전수 검사 */
+            boolean allAvailable = attemptKeys.stream()
+                .allMatch(key -> {
+                    ObjectLockState state = locks.get(key);
 
-            /* 불가시 중단 */
-            if (!available) return currentState;
+                    return state == null
+                        || isExpired(state, now)
+                        || isSameOwner(state, arguments);
+                });
 
-            acquired.set(true);
-            return new ObjectLockState(
+            if (!allAvailable) return false;
+
+
+            /* 모두 가능할 때 lock으로 모두 등록 */
+            ObjectLockState newState = new ObjectLockState(
                 arguments.userId(),
                 arguments.sessionId(),
                 now.plusSeconds(10)
             );
-            
-        });
 
-        return acquired.get();
+            for(ObjectLockKey key : attemptKeys){
+                locks.put(key, newState);
+            }
+
+            return true;
+        }
     }
+
 
 
     /* 락 갱신 시도하는 함수 */
@@ -71,6 +128,7 @@ public class ObjectLockManager {
 
         return true;
     }
+
 
 
     /* 락을 푸는 함수 */
