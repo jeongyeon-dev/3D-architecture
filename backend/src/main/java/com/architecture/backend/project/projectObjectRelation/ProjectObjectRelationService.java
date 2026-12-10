@@ -25,7 +25,7 @@ public class ProjectObjectRelationService {
     private final ProjectObjectRepository projectObjectRepository;
     
     
-    /* 부모 - 자식 관계 DB에 저장 */
+    /* 관계 생성 */
     @Transactional 
     public void createRelation(RelationCreateRequest request){
 

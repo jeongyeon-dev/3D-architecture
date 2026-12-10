@@ -137,14 +137,14 @@ export default function Editor({ projectId }) {
                     },
 
                     /* 동기화: 오브젝트 생성(발신) */
-                    onObjectCreateStart: ({ objectId }) => {
-                        sendObjectCreateStart(projectId, objectId);
+                    onObjectCreateStart: ({ objectId, parentObjectId }) => {
+                        sendObjectCreateStart(projectId, objectId, parentObjectId);
                     },
-                    onObjectCreateTransform: ({ objectId, data }) => {
-                        sendObjectCreateTransform(projectId, objectId, data);
+                    onObjectCreateTransform: ({ objectId, parentObjectId, data }) => {
+                        sendObjectCreateTransform(projectId, objectId, parentObjectId, data);
                     },
-                    onObjectCreateEnd: ({ objectId, data }) => {
-                        sendObjectCreateEnd(projectId, objectId, data);
+                    onObjectCreateEnd: ({ objectId, parentObjectId, data }) => {
+                        sendObjectCreateEnd(projectId, objectId, parentObjectId, data);
                     },
                 });
 

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import com.architecture.backend.config.ResourceNotFoundException;
 import com.architecture.backend.project.projectObject.ProjectObjectEntity;
 import com.architecture.backend.project.projectObject.ProjectObjectRepository;
+import com.architecture.backend.project.projectObjectRelation.ProjectObjectRelationDtos.RelationCreateRequest;
 import com.architecture.backend.project.projectObjectRelation.ProjectObjectRelationService;
 import com.architecture.backend.realtime.objectSync.ObjectDtos.ObjectSyncMessage;
 import com.architecture.backend.realtime.objectSync.lock.ObjectLockManager;
@@ -123,17 +124,36 @@ public class ObjectSync {
     /* 생성 종료(확정) */
     @Transactional 
     public ObjectSyncMessage endCreateObject(ObjectSyncMessage syncMessage){
-        /* DB에 새롭게 저장한다 */
+        /* DB에 새롭게 저장: 해당 오브젝트 */
         ProjectObjectEntity targetObject = new ProjectObjectEntity(
                 syncMessage.projectId(), 
                 syncMessage.objectId(), 
                 syncMessage.data(), 
                 LocalDateTime.now()
             );
-        ObjectLockArguments arguments = assembleLockArguments(syncMessage);
+        ProjectObjectEntity savedObject = projectObjectRepository.save(targetObject);
         
-        /* 새 오브젝트 저장 => 세션에서 지우기 => 락 지우기 */
-        projectObjectRepository.save(targetObject);
+
+        /* DB에 새롭게 저장: parent와 관계 */
+        if (syncMessage.parentObjectId() != null){
+
+            ProjectObjectEntity parentObject = projectObjectRepository.findByObjectId(
+                        syncMessage.parentObjectId()
+                    ).orElseThrow();
+            
+            projectObjectRelationService.createRelation(
+                new RelationCreateRequest(
+                    syncMessage.projectId(),
+                    parentObject.getId(),
+                    savedObject.getId(),
+                    "NORMAL"
+                )              
+            );
+        }
+        
+        
+        /* 세션에서 지우기 => 락 지우기 */
+        ObjectLockArguments arguments = assembleLockArguments(syncMessage);
         objectSessionStore.deleteObject(syncMessage.projectId(),syncMessage.objectId());
         objectLockManager.releaseIfOwner(arguments);
 

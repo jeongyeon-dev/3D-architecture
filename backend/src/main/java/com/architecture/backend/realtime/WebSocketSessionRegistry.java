@@ -246,6 +246,7 @@ public class WebSocketSessionRegistry {
             sender.userId(),
             received.projectId(),
             received.objectId(),
+            received.parentObjectId(),
             sender.session().getId(),
             received.data()
         );

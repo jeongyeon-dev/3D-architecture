@@ -57,7 +57,10 @@ export function createPlatformTool({
 
             /* 소켓에 전송: 생성 시작 */
             platformCubeMeshId = crypto.randomUUID();
-            onObjectCreateStart?.({ objectId: platformCubeMeshId });
+            onObjectCreateStart?.({ 
+                objectId: platformCubeMeshId, 
+                parentObjectId: null
+            });
             return;
         }
         
@@ -93,6 +96,7 @@ export function createPlatformTool({
         /* 소켓에 전송: 생성 중 */
         onObjectCreateTransform?.({
             objectId: platformCubeMeshId,
+            parentObjectId: null,
             data: {
                 id: platformCubeMeshId,
                 type: "platform",
@@ -137,6 +141,7 @@ export function createPlatformTool({
         /* 소켓에 전송: 생성 종료 */
         onObjectCreateEnd?.({
             objectId: platformCubeMeshId,
+            parentObjectId: null,
             data: {
                 id: platformCubeMeshId,
                 type: "platform",

@@ -35,41 +35,7 @@ public class ObjectLockManager {
     /* 락 획득 시도하는 함수 */
     public boolean tryAcquire(ObjectLockArguments arguments){
         /* 오브젝트를 조작하는데 필요한 모든 "필요 키"들 */
-        List<ObjectLockKey> attemptKeys = new ArrayList<>();
-
-        /* root인 부모 키를 list에 추가 */
-        ObjectLockKey parentAttemptKey = new ObjectLockKey(
-                arguments.projectId(), 
-                arguments.objectId()
-            );
-        attemptKeys.add(parentAttemptKey);
-
-
-        /* 
-         * 해당 root가 DB에 영속화 되어 있으면? => 이미 누군가 생성한 object이므로 child 존재 가능
-         * child인 자식 키를 list에 추가 
-         */
-        Optional<ProjectObjectEntity> parentObject 
-            = projectObjectRepository.findByObjectId(arguments.objectId());
-        
-        if(parentObject.isPresent()){
-            /* relation => UUID => childKey 조립 과정 */
-            List<ChildRelationResponse> childRelations 
-                = projectObjectRelationService.getChildRelations(
-                    arguments.projectId(), 
-                    parentObject.get().getId()
-                ); 
-            List<UUID> childObjectUUIDs = projectObjectRelationService.getObjectUUIDs(childRelations);  
-            List<ObjectLockKey> childAtteptKeys = childObjectUUIDs.stream()
-                    .map(objectUUID -> new ObjectLockKey(
-                        arguments.projectId(),
-                        objectUUID
-                    ))
-                    .toList();
-             
-            /* attemptKeys에 삽입 */
-            attemptKeys.addAll(childAtteptKeys);
-        }
+        List<ObjectLockKey> attemptKeys = getAllChildKeys(arguments);
 
 
         /** 락 획득 및 판별하는 단계 **/
@@ -108,44 +74,46 @@ public class ObjectLockManager {
 
     /* 락 갱신 시도하는 함수 */
     public boolean renewIfOwner(ObjectLockArguments arguments){
-        ObjectLockKey attemptKey = new ObjectLockKey(
-                arguments.projectId(), 
-                arguments.objectId()
-            );
+        List<ObjectLockKey> attemptKeys = getAllChildKeys(arguments);
 
         /* 소유주 아닐 경우 => F, 소유주일 경우 => T & 시간 갱신 */
-        if(!isOwner(attemptKey, arguments)) return false;
-
-        ObjectLockState value = locks.get(attemptKey);
-        locks.put(
-            attemptKey, 
-            new ObjectLockState(
-                value.editorUserId(),
-                value.sessionId(),
-                Instant.now().plusSeconds(10)
-            )
-        );
-
-        return true;
+        synchronized (lockMonitor){
+            for(ObjectLockKey attemptKey : attemptKeys){
+                if(!isOwner(attemptKey, arguments)) return false;
+                
+                ObjectLockState value = locks.get(attemptKey);
+                
+                locks.put(
+                    attemptKey, 
+                    new ObjectLockState(
+                        value.editorUserId(),
+                        value.sessionId(),
+                        Instant.now().plusSeconds(10)
+                    )
+                );     
+            }
+            
+            return true;
+        }
     }
 
 
 
     /* 락을 푸는 함수 */
     public boolean releaseIfOwner(ObjectLockArguments arguments){
-        ObjectLockKey attemptKey = new ObjectLockKey(
-                arguments.projectId(), 
-                arguments.objectId()
-            );
-
-        if(!isOwner(attemptKey, arguments)) return false;
+        List<ObjectLockKey> attemptKeys = getAllChildKeys(arguments);
 
         /* 락 제거 */
-        locks.computeIfPresent(attemptKey, (key, value) ->
-            value.editorUserId().equals(arguments.userId()) ? null : value
-        );
-
-        return true;
+        synchronized (lockMonitor){
+            for(ObjectLockKey attemptKey : attemptKeys){
+                if(!isOwner(attemptKey, arguments)) return false;
+                
+                locks.computeIfPresent(attemptKey, (key, value) ->
+                    value.editorUserId().equals(arguments.userId()) ? null : value
+                );            
+            }
+            return true;
+        }
     }
 
     
@@ -182,5 +150,48 @@ public class ObjectLockManager {
         Instant now
     ) {
         return !state.leaseExpiresAt().isAfter(now);
+    }
+
+    /* 부모 키를 기준으로 
+       필요한 자식 키를 모두 찾고 
+       list로 반환하는 함수 */
+    private List<ObjectLockKey> getAllChildKeys(ObjectLockArguments arguments){
+        List<ObjectLockKey> attemptKeys = new ArrayList<>();
+        
+        /* root인 부모 키를 list에 추가 */
+        ObjectLockKey parentAttemptKey = new ObjectLockKey(
+                arguments.projectId(), 
+                arguments.objectId()
+            );
+        attemptKeys.add(parentAttemptKey);
+
+
+        /* 
+         * 해당 root가 DB에 영속화 되어 있으면? => 이미 누군가 생성한 object이므로 child 존재 가능
+         * child인 자식 키를 list에 추가 
+         */
+        Optional<ProjectObjectEntity> parentObject 
+            = projectObjectRepository.findByObjectId(arguments.objectId());
+        
+        if(parentObject.isPresent()){
+            /* relation => UUID => childKey 조립 과정 */
+            List<ChildRelationResponse> childRelations 
+                = projectObjectRelationService.getChildRelations(
+                    arguments.projectId(), 
+                    parentObject.get().getId()
+                ); 
+            List<UUID> childObjectUUIDs = projectObjectRelationService.getObjectUUIDs(childRelations);  
+            List<ObjectLockKey> childAtteptKeys = childObjectUUIDs.stream()
+                    .map(objectUUID -> new ObjectLockKey(
+                        arguments.projectId(),
+                        objectUUID
+                    ))
+                    .toList();
+             
+            /* attemptKeys에 삽입 */
+            attemptKeys.addAll(childAtteptKeys);
+        }
+
+        return attemptKeys;
     }
 }

@@ -91,30 +91,33 @@ export function receiveObjectSync(scene) {
 /*** 오브젝트 생성 로직 ***/
 /** 발신부 **/
 /* 클릭 1차: 오브젝트 생성 */
-export function sendObjectCreateStart(projectId, objectId) {
+export function sendObjectCreateStart(projectId, objectId, parentObjectId) {
     sendSocketMessage({
         type: 'OBJECT_CREATE_START',
         projectId,
-        objectId
+        objectId,
+        parentObjectId
     });
 }
 
 /* 미확정 오브젝트 변형 계속 */
-export function sendObjectCreateTransform(projectId, objectId, data) {
+export function sendObjectCreateTransform(projectId, objectId, parentObjectId, data) {
     sendSocketMessage({
         type: 'OBJECT_CREATE_TRANSFORM',
         projectId,
         objectId,
+        parentObjectId,
         data
     });
 }
 
 /* 클릭 2차: 오브젝트 확정 */
-export function sendObjectCreateEnd(projectId, objectId, data) {
+export function sendObjectCreateEnd(projectId, objectId, parentObjectId, data) {
     sendSocketMessage({
         type: 'OBJECT_CREATE_END',
         projectId,
         objectId,
+        parentObjectId,
         data
     });
 }
