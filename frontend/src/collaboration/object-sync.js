@@ -53,7 +53,10 @@ export function sendObjectDragEnd(projectId, objectId, data) {
 
 
 /** 수신부 **/
-export function receiveObjectSync(scene) {
+export function receiveObjectSync(
+    scene,
+    wallRegistry
+) {
     let mesh;
 
     function receiveObjectDragStart(message) {
@@ -124,10 +127,16 @@ export function sendObjectCreateEnd(projectId, objectId, parentObjectId, data) {
 
 
 /* 수신부 */
-export function receiveObjectCreateSync(scene, { onPlatformCreated }) {
+export function receiveObjectCreateSync(
+    scene, 
+    { onPlatformCreated,     
+      wallRegistry
+    },
+) {
     /* 동시에 여러 개를 수신할 수 있음 */
     const creatingMeshes = new Map();
 
+    /* 각각 시작 - 중간 - 끝 함수: 수신할 때마다 호출된다 */
     function receiveObjectCreateStart(message) {
         creatingMeshes.set(message.object_id, null);
     }
@@ -148,6 +157,8 @@ export function receiveObjectCreateSync(scene, { onPlatformCreated }) {
                     mesh = createStructureInstance("platform-cube");
                     scene.add(mesh);
                     break;
+                case "wall-face":
+                    break;
             }
 
             creatingMeshes.set(objectId, mesh);
@@ -157,6 +168,9 @@ export function receiveObjectCreateSync(scene, { onPlatformCreated }) {
         switch (objectType) {
             case "platform":
                 doCubeTransform(mesh, objectData);
+                break;
+            case "wall-face":
+                console.log(objectData);
                 break;
         }
     }

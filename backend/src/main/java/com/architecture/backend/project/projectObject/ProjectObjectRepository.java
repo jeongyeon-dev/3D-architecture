@@ -24,9 +24,6 @@ public interface ProjectObjectRepository extends JpaRepository<ProjectObjectEnti
 
     void deleteByProjectId(Integer projectId);
 
-    /* ID 기반하여 entity 전반을 가져오기 */
-    List<ProjectObjectEntity> findAllById(List<Integer> objectIds);
-
     /* 현 UUID로 영속화된 데이터가 있는지 찾기 */
     Optional<ProjectObjectEntity> findByObjectId(UUID objectId);
 }

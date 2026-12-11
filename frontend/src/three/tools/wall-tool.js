@@ -10,13 +10,12 @@ import { addObject, getObjectsByType } from "../project/project-state.js";
 
 export function createWallTool({
     scene,
-    gridSize
+    gridSize,
+    onObjectCreateStart,
+    onObjectCreateTransform,
+    onObjectCreateEnd,
+    wallRegistry
 }){
-    /* 인접 벽 정보를 저장하는 자료구조 */
-    const wallDataMap = new Map();       // wallId → wallData
-    const adjacencyMap = new Map();      // pointKey → Set<wallId>
-    const wallMeshMap = new Map();       // wallId → Mesh
-
     /* 변수 및 객체들 */  
     let previousPoint;
     let currentPoint;
@@ -25,15 +24,11 @@ export function createWallTool({
     let previousWallData;
 
     let currentWallMesh;
+    let currentWallMeshId;
 
-    /* 다음 객체를 생성한다:
-       벽 건설 봉
-       벽 건설 면 */
+    /* 다음 객체를 생성한다: 벽 건설 봉 */
     const hoverWallPole = createBuildToolInstance('hover-wall-pole');
-    const hoverWallFace = createBuildToolInstance('hover-wall-face');
-
-    hoverWallPole.visible = false;
-    
+    hoverWallPole.visible = false;  
     scene.add(hoverWallPole);
 
     function hide() {
@@ -74,7 +69,7 @@ export function createWallTool({
 
         
         /* 사전에 앞서 이미 존재한 지점인지 확인 */
-        const existingPoint = findExistingPoint(clickedPoint);    
+        const existingPoint = wallRegistry.findExistingPoint(clickedPoint); 
         
 
         /* 첫 번째 클릭: previousPoint에 등록 */
@@ -83,6 +78,13 @@ export function createWallTool({
             if(currentWallMesh == null){
                 currentWallMesh = createStructureInstance('wall-face', null);
                 scene.add(currentWallMesh);
+
+                /* 소켓에 전송: 생성 시작 */
+                currentWallMeshId = crypto.randomUUID()
+                onObjectCreateStart?.({ 
+                    objectId: currentWallMeshId, 
+                    parentObjectId: null
+                });
             }
             return;
         }
@@ -90,7 +92,7 @@ export function createWallTool({
         /* 두 번째 이상 클릭: previous + current + next? => 벽 생성 */
         if(previousPoint && !isSamePoint(previousPoint, clickedPoint)){
             currentWallData = createWallData(previousPoint, clickedPoint);
-            const { previousWall, nextWall } = getAdjacentWalls(currentWallData);
+            const { previousWall, nextWall } = wallRegistry.getAdjacentWalls(currentWallData);
             const currentMiterWallData = calculateMiterWall(
                     previousWall, 
                     currentWallData, 
@@ -101,12 +103,26 @@ export function createWallTool({
             let wall = createStructureInstance('wall-face', currentMiterWallData); 
             
             /* 벽 등록 => 인접 벽 수정 => 바톤 터치 */
-            registerWall(currentWallData, wall);
+            wallRegistry.registerWall(currentWallData, wall);
             updateWallAndAdjacent(currentWallData);
             previousWallData = currentWallData;                     
             
+
             scene.add(wall);
+
+
+            /* 소켓에 전송: 생성 종료 */
+            onObjectCreateEnd?.({
+                objectId: currentWallMeshId,
+                parentObjectId: null,
+                data: {
+                    id: currentWallMeshId,
+                    type: "wall-face",
+                    data: currentWallData
+                }
+            });
         }
+
 
         /* 마지막 클릭: 기존 벽 점과 동일한 점에 찍었을 경우 */
         if(existingPoint){
@@ -118,6 +134,14 @@ export function createWallTool({
                 finished: true 
             };
         }
+
+        
+        /* 소켓에 전송: 생성 시작 */
+        currentWallMeshId = crypto.randomUUID()
+        onObjectCreateStart?.({ 
+            objectId: currentWallMeshId, 
+            parentObjectId: null
+        });
 
 
         previousPoint = currentPoint;
@@ -151,6 +175,17 @@ export function createWallTool({
 
         /* 기하학적 정보 처리 */
         doWallTransform(currentWallData);
+
+        /* 소켓에 전송: 생성 중 */
+        onObjectCreateTransform?.({
+            objectId: currentWallMeshId,
+            parentObjectId: null,
+            data: {
+                id: currentWallMeshId,
+                type: "wall-face",
+                data: currentWallData
+            }
+        });
     }
     
     /* 바로 이전의 실제 지점 불러오기 */
@@ -174,7 +209,7 @@ export function createWallTool({
     /* 실시간: 벽 mesh 변형 함수 */
     function doWallTransform(currentWallData){
         currentWallMesh.visible = true;
-        const { previousWall, nextWall } = getAdjacentWalls(currentWallData);
+        const { previousWall, nextWall } = wallRegistry.getAdjacentWalls(currentWallData);
 
         updateWallGeometry(
             currentWallData,
@@ -184,7 +219,7 @@ export function createWallTool({
         if (previousWall) {
             updateWallGeometry(
                 previousWall,
-                wallMeshMap.get(previousWall.id),
+                wallRegistry.getWallMesh(previousWall.id),
                 currentWallData
             );
         }
@@ -192,7 +227,7 @@ export function createWallTool({
         if (nextWall) {
             updateWallGeometry(
                 nextWall,
-                wallMeshMap.get(nextWall.id),
+                wallRegistry.getWallMesh(nextWall.id),
                 currentWallData
             );
         }
@@ -212,7 +247,7 @@ export function createWallTool({
         const dz = endWorldZ - startWorldZ;
 
         return {
-            id: crypto.randomUUID(),
+            id: currentWallMeshId,
 
             startPoint: { ...startPoint },
             endPoint: { ...endPoint },
@@ -252,7 +287,7 @@ export function createWallTool({
         wallMesh, 
         hoverWall = null
     ) {
-        let  { previousWall, nextWall } = getAdjacentWalls(wallData);
+        let  { previousWall, nextWall } = wallRegistry.getAdjacentWalls(wallData);
 
         if (hoverWall) {
             const touchesStart =
@@ -287,89 +322,28 @@ export function createWallTool({
         const {
             previousWall,
             nextWall
-        } = getAdjacentWalls(currentWallData);
+        } = wallRegistry.getAdjacentWalls(currentWallData);
 
         updateWallGeometry(
             currentWallData,
-            wallMeshMap.get(currentWallData.id)
+            wallRegistry.getWallMesh(currentWallData.id)
         );
 
         if (previousWall) {
             updateWallGeometry(
                 previousWall,
-                wallMeshMap.get(previousWall.id)
+                wallRegistry.getWallMesh(previousWall.id)
             );
         }
 
         if (nextWall) {
             updateWallGeometry(
                 nextWall,
-                wallMeshMap.get(nextWall.id)
+                wallRegistry.getWallMesh(nextWall.id)
             );
         }
     }
 
-
-    /** 인접 벽 자료구조 접근 및 활용 함수들 **/
-    /* 키 산출하기 */
-    function getPointKey(point) {
-        return `${point.gridX}:${point.gridY}:${point.gridZ}`;
-    }
-
-    /* 벽 등록하기 */
-    function registerWall(wallData, wallMesh) {
-        const wallId = wallData.id;
-
-        wallDataMap.set(wallId, wallData);
-        wallMeshMap.set(wallId, wallMesh);
-
-        const startKey = getPointKey(wallData.startPoint);
-        const endKey = getPointKey(wallData.endPoint);
-
-        if (!adjacencyMap.has(startKey)) {
-            adjacencyMap.set(startKey, new Set());
-        }
-
-        if (!adjacencyMap.has(endKey)) {
-            adjacencyMap.set(endKey, new Set());
-        }
-
-        adjacencyMap.get(startKey).add(wallId);
-        adjacencyMap.get(endKey).add(wallId);
-    }
-
-    /* 인접 벽 찾기 */
-    function getAdjacentWalls(wallData) {
-        const wallId = wallData.id;
-
-        const startKey = getPointKey(wallData.startPoint);
-        const endKey = getPointKey(wallData.endPoint);
-
-        const previousWallId = [...(adjacencyMap.get(startKey) ?? [])]
-            .find(id => id !== wallId);
-
-        const nextWallId = [...(adjacencyMap.get(endKey) ?? [])]
-            .find(id => id !== wallId);
-
-        return {
-            previousWall: previousWallId
-                ? wallDataMap.get(previousWallId)
-                : null,
-
-            nextWall: nextWallId
-                ? wallDataMap.get(nextWallId)
-                : null
-        };
-    }
-
-    /* 판별: 기존에 벽이 위치한 꼭지점인지 */
-    function findExistingPoint(point) {
-        const pointKey = getPointKey(point);
-
-        return adjacencyMap.has(pointKey)
-            ? { ...point }
-            : undefined;
-    }
 
 
     return {

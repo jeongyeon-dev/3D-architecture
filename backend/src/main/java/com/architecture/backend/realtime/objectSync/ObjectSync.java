@@ -125,30 +125,30 @@ public class ObjectSync {
     @Transactional 
     public ObjectSyncMessage endCreateObject(ObjectSyncMessage syncMessage){
         /* DB에 새롭게 저장: 해당 오브젝트 */
-        ProjectObjectEntity targetObject = new ProjectObjectEntity(
-                syncMessage.projectId(), 
-                syncMessage.objectId(), 
-                syncMessage.data(), 
-                LocalDateTime.now()
-            );
-        ProjectObjectEntity savedObject = projectObjectRepository.save(targetObject);
+        // ProjectObjectEntity targetObject = new ProjectObjectEntity(
+        //         syncMessage.projectId(), 
+        //         syncMessage.objectId(), 
+        //         syncMessage.data(), 
+        //         LocalDateTime.now()
+        //     );
+        // ProjectObjectEntity savedObject = projectObjectRepository.save(targetObject);
         
 
         /* DB에 새롭게 저장: parent와 관계 */
         if (syncMessage.parentObjectId() != null){
 
-            ProjectObjectEntity parentObject = projectObjectRepository.findByObjectId(
-                        syncMessage.parentObjectId()
-                    ).orElseThrow();
+            // ProjectObjectEntity parentObject = projectObjectRepository.findByObjectId(
+            //             syncMessage.parentObjectId()
+            //         ).orElseThrow();
             
-            projectObjectRelationService.createRelation(
-                new RelationCreateRequest(
-                    syncMessage.projectId(),
-                    parentObject.getId(),
-                    savedObject.getId(),
-                    "NORMAL"
-                )              
-            );
+            // projectObjectRelationService.createRelation(
+            //     new RelationCreateRequest(
+            //         syncMessage.projectId(),
+            //         parentObject.getId(),
+            //         savedObject.getId(),
+            //         "NORMAL"
+            //     )              
+            // );
         }
         
         

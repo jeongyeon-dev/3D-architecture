@@ -15,8 +15,12 @@ import { createWindowTool } from '../tools/window-tool.js';
 
 import { createEditorTool } from '../tools/editor-tool.js';
 
+
 import { getGizmoRaycastTargets } from '../tools/utils/selection.js';
+
+
 import { loadProject } from '../project/project-loader.js';
+import { createWallRegistry } from '../project/wall-registry.js';
 
 /* 2차원 공간 렌더러 */
 import { createLabelRenderer } from './components/label-renderer.js';
@@ -62,8 +66,8 @@ export function createScene({
     /* 화면 생성 + 카메라 불러오기 */
     const gameWindow = document.getElementById('render-target');
     const scene = new THREE.Scene();
-
     const camera = createCamera(gameWindow);
+
 
     /* 화면 그려주는 객체(renderer) 자체 */
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -110,12 +114,23 @@ export function createScene({
         editor: () => editorTool?.hide(),
     }
 
-    /* 동기화(수신부) 도구 생성 */
-    const objectSync = receiveObjectSync(scene);
+    /* 도구 만들기 */
+    const wallRegistry = createWallRegistry();
+
+
+    /** 동기화(수신부) 도구 생성 **/
+    /* 수신: 오브젝트 변형 */
+    const objectSync = receiveObjectSync(
+        scene,
+        wallRegistry
+    );
+
+    /* 수신: 오브젝트 생성 */
     const objectCreateSync = receiveObjectCreateSync(scene, {
         onPlatformCreated(data) {
-             drawGrid(data);
-        }
+            drawGrid(data);
+        },
+        wallRegistry
     });
 
 
@@ -188,7 +203,11 @@ export function createScene({
         /* 벽 도구 객체 생성하기 */
         wallTool = createWallTool({
             scene,
-            gridSize: GRID_SIZE_M
+            gridSize: GRID_SIZE_M,
+            onObjectCreateStart,
+            onObjectCreateTransform,
+            onObjectCreateEnd,
+            wallRegistry
         });
 
         /* 플랫폼 도구 객체 생성하기 */
@@ -209,7 +228,10 @@ export function createScene({
         /* 지붕 도구 객체 생성하기 */
         roofTool = createRoofTool({
             scene,
-            gridSize: GRID_SIZE_M
+            gridSize: GRID_SIZE_M,
+            onObjectCreateStart,
+            onObjectCreateTransform,
+            onObjectCreateEnd
         });
 
         /* 창문 도구 객체 생성하기 */

@@ -26,7 +26,7 @@ public class ObjectDtos {
         @JsonAlias("objectId")
         UUID objectId,
 
-        @JsonAlias("objectId")
+        @JsonAlias("parentObjectId")
         UUID parentObjectId,
 
         @JsonAlias("sessionId")

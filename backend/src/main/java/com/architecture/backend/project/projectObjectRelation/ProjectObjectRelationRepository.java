@@ -21,17 +21,18 @@ public interface ProjectObjectRelationRepository extends JpaRepository<ProjectOb
         WHERE relation.projectId = :projectId
         AND (
             relation.parentObjectId = :objectId
-            OR relation.childObjectId = :childObjectId
+            OR relation.childObjectId = :objectId
         )
     """)
     int deleteAllRelationsOfObject(
         Integer projectId,
-        Integer childObjectId
+        Integer objectId
     );
 
     /* 부모 기준 모든 관계 조회 */
     @Query("""
-        SELECT FROM ProjectObjectRelationEntity relation
+        SELECT relation 
+        FROM ProjectObjectRelationEntity relation
         WHERE relation.projectId = :projectId
         AND relation.parentObjectId = :parentObjectId
     """)
