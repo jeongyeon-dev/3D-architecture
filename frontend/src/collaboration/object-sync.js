@@ -7,6 +7,7 @@ import { createStructureInstance } from "../three/assets/structure-assets.js";
 /* mesh 변형하기 */
 import { doPrismTransform } from "../three/tools/roof-tool";
 import { doCubeTransform } from "../three/tools/platform-tool.js";
+import { doWallTransform } from "../three/tools/wall-tool.js";
 
 /* mesh를 로컬과 동기화 하기 */
 import { 
@@ -158,6 +159,8 @@ export function receiveObjectCreateSync(
                     scene.add(mesh);
                     break;
                 case "wall-face":
+                    mesh = createStructureInstance('wall-face', null);
+                    scene.add(mesh);
                     break;
             }
 
@@ -170,6 +173,7 @@ export function receiveObjectCreateSync(
                 doCubeTransform(mesh, objectData);
                 break;
             case "wall-face":
+                doWallTransform(objectData, mesh, wallRegistry);
                 console.log(objectData);
                 break;
         }
@@ -192,6 +196,16 @@ export function receiveObjectCreateSync(
         if (object.type === "platform") {
             addPlatformMesh(mesh);
             onPlatformCreated?.(object.data);
+        }
+        /* 생성 완료된 object가 벽이라면? => 벽 등록 창고에 넣고, 마지막 변환을 수행한다 */
+        if (object.type === "wall-face") {
+            wallRegistry.registerWall(object.data, mesh);
+
+            doWallTransform(
+                object.data,
+                mesh,
+                wallRegistry
+            );
         }
     }
 

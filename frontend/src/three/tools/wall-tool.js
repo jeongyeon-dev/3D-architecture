@@ -21,10 +21,11 @@ export function createWallTool({
     let currentPoint;
 
     let currentWallData;
-    let previousWallData;
-
     let currentWallMesh;
     let currentWallMeshId;
+
+    let currentRaycastObject;
+    let currentParentObjectId;
 
     /* 다음 객체를 생성한다: 벽 건설 봉 */
     const hoverWallPole = createBuildToolInstance('hover-wall-pole');
@@ -36,7 +37,10 @@ export function createWallTool({
     }
 
     /* 그냥 일 때: 커서 추적 */
-    function updateHoverPoint(gridX, gridZ, gridY){
+    function updateHoverPoint(gridX, gridZ, gridY, object){
+        /* 현재 raycast되는 오브젝트 */
+        currentRaycastObject = object;
+
         /* snap 적용 */
         const lastPoint = previousPoint;
 
@@ -75,6 +79,10 @@ export function createWallTool({
         /* 첫 번째 클릭: previousPoint에 등록 */
         if (!previousPoint) {
             previousPoint = { ...clickedPoint };
+            
+            /* 부모 오브젝트가 무엇인지 확정 */
+            currentParentObjectId = currentRaycastObject?.userData?.objectId ?? null;
+
             if(currentWallMesh == null){
                 currentWallMesh = createStructureInstance('wall-face', null);
                 scene.add(currentWallMesh);
@@ -83,7 +91,7 @@ export function createWallTool({
                 currentWallMeshId = crypto.randomUUID()
                 onObjectCreateStart?.({ 
                     objectId: currentWallMeshId, 
-                    parentObjectId: null
+                    parentObjectId: currentParentObjectId
                 });
             }
             return;
@@ -102,19 +110,17 @@ export function createWallTool({
                 );
             let wall = createStructureInstance('wall-face', currentMiterWallData); 
             
-            /* 벽 등록 => 인접 벽 수정 => 바톤 터치 */
+            /* 벽 등록 => 인접 벽 수정 */
             wallRegistry.registerWall(currentWallData, wall);
-            updateWallAndAdjacent(currentWallData);
-            previousWallData = currentWallData;                     
+            updateWallAndAdjacent(currentWallData);                
             
-
             scene.add(wall);
 
 
             /* 소켓에 전송: 생성 종료 */
             onObjectCreateEnd?.({
                 objectId: currentWallMeshId,
-                parentObjectId: null,
+                parentObjectId: currentParentObjectId,
                 data: {
                     id: currentWallMeshId,
                     type: "wall-face",
@@ -140,7 +146,7 @@ export function createWallTool({
         currentWallMeshId = crypto.randomUUID()
         onObjectCreateStart?.({ 
             objectId: currentWallMeshId, 
-            parentObjectId: null
+            parentObjectId: currentParentObjectId
         });
 
 
@@ -174,12 +180,16 @@ export function createWallTool({
         const currentWallData = createWallData(segment.startPoint,segment.endPoint);
 
         /* 기하학적 정보 처리 */
-        doWallTransform(currentWallData);
+        doWallTransform(
+            currentWallData,
+            currentWallMesh,
+            wallRegistry
+        );
 
         /* 소켓에 전송: 생성 중 */
         onObjectCreateTransform?.({
             objectId: currentWallMeshId,
-            parentObjectId: null,
+            parentObjectId: currentParentObjectId,
             data: {
                 id: currentWallMeshId,
                 type: "wall-face",
@@ -206,32 +216,6 @@ export function createWallTool({
         };
     }
 
-    /* 실시간: 벽 mesh 변형 함수 */
-    function doWallTransform(currentWallData){
-        currentWallMesh.visible = true;
-        const { previousWall, nextWall } = wallRegistry.getAdjacentWalls(currentWallData);
-
-        updateWallGeometry(
-            currentWallData,
-            currentWallMesh
-        );
-
-        if (previousWall) {
-            updateWallGeometry(
-                previousWall,
-                wallRegistry.getWallMesh(previousWall.id),
-                currentWallData
-            );
-        }
-
-        if (nextWall) {
-            updateWallGeometry(
-                nextWall,
-                wallRegistry.getWallMesh(nextWall.id),
-                currentWallData
-            );
-        }
-    }
 
     /* 벽 좌표 데이터 생성기*/
     function createWallData(startPoint, endPoint) {
@@ -385,4 +369,83 @@ export function loadWallData(data, objectId){
         type: 'wall-data',
         data: data
     }, objectId);
+}
+
+/* 벽 변형 함수 */
+export function doWallTransform(
+    currentWallData,
+    currentWallMesh,
+    wallRegistry
+) {
+    currentWallMesh.visible = true;
+
+    /* wallRegistry에서 인접 벽 정보를 가져온다 */
+    const { previousWall, nextWall } = wallRegistry.getAdjacentWalls(currentWallData);
+
+    /* wallRegistry를 기준으로 인접한 벽들이 있을 경우, 함께 변형을 수행한다 */
+    updateWallGeometry(
+        currentWallData,
+        currentWallMesh,
+        wallRegistry
+    );
+
+    if (previousWall) {
+        updateWallGeometry(
+            previousWall,
+            wallRegistry.getWallMesh(previousWall.id),
+            wallRegistry,
+            currentWallData
+        );
+    }
+
+    if (nextWall) {
+        updateWallGeometry(
+            nextWall,
+            wallRegistry.getWallMesh(nextWall.id),
+            wallRegistry,
+            currentWallData
+        );
+    }
+}
+
+
+function updateWallGeometry(
+    wallData,
+    wallMesh,
+    wallRegistry,
+    hoverWall = null
+) {
+    let { previousWall, nextWall } = wallRegistry.getAdjacentWalls(wallData);
+
+    const samePoint = (a, b) =>
+        a.gridX === b.gridX &&
+        a.gridY === b.gridY &&
+        a.gridZ === b.gridZ;
+
+    if (hoverWall) {
+        const touchesStart =
+            samePoint(wallData.startPoint, hoverWall.startPoint) ||
+            samePoint(wallData.startPoint, hoverWall.endPoint);
+
+        const touchesEnd =
+            samePoint(wallData.endPoint, hoverWall.startPoint) ||
+            samePoint(wallData.endPoint, hoverWall.endPoint);
+
+        if (touchesStart) previousWall = hoverWall;
+        if (touchesEnd) nextWall = hoverWall;
+    }
+
+    const miterData = calculateMiterWall(
+        previousWall,
+        wallData,
+        nextWall,
+        GRID_SIZE_M,
+        WALL_THICKNESS
+    );
+
+    const nextGeometry = createWallGeometry(miterData);
+
+    wallMesh.geometry.dispose();
+    wallMesh.geometry = nextGeometry;
+    wallMesh.visible = true;
 }

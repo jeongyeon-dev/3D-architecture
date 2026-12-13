@@ -46,7 +46,7 @@ export function createSimulator({
         scene.hideToolCursors(activeToolId);
         switch(activeToolId){
             case 'wall':
-                scene.updateWallHover(gridX, gridZ, gridY); 
+                scene.updateWallHover(gridX, gridZ, gridY, object); 
                 break;
             case 'platform':
                 scene.updatePlatformHover(gridX, gridZ);

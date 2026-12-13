@@ -287,8 +287,8 @@ export function createScene({
 
 
     /* 벽 도구 호출 함수들 */
-    function updateWallHover(gridX, gridZ, gridY) {
-        wallTool?.updateHoverPoint(gridX, gridZ, gridY);
+    function updateWallHover(gridX, gridZ, gridY, object) {
+        wallTool?.updateHoverPoint(gridX, gridZ, gridY, object);
     }
 
     function confirmWallPoint(gridX, gridZ, gridY) {

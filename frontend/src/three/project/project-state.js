@@ -12,6 +12,8 @@ export function addObject(object, existingId){
     objects.set(existingId, {
         ...object
     });
+
+    return existingId;
 }
 
 export function getObject(id){
