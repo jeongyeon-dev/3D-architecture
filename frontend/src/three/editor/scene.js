@@ -251,7 +251,7 @@ export function createScene({
 
 
         /* previousData로 기존 오브젝트 불러오기 */
-        loadProject(projectObjects, scene);
+        loadProject(projectObjects, scene, wallRegistry);
         
         const platformData = getObjectsByType('platform');
         for(const data of platformData){
@@ -608,13 +608,13 @@ export function createScene({
         );
 
         /* raycast용 빈 도형 만들기 */
-        raycastMeshes = polygons.map((polygon) => {
-            const mesh = createInvisibleInstance('invisible-polygon', polygon);
+        // raycastMeshes = polygons.map((polygon) => {
+        //     const mesh = createInvisibleInstance('invisible-polygon', polygon);
             
-            mesh.position.y = currentFloorY;
-            scene.add(mesh);
-            return mesh;
-        });
+        //     mesh.position.y = currentFloorY;
+        //     scene.add(mesh);
+        //     return mesh;
+        // });
 
         // clipGrid(upperFloorGrid, polygons);
         scene.add(upperFloorGrid);

@@ -216,38 +216,6 @@ export function createWallTool({
         };
     }
 
-
-    /* 벽 좌표 데이터 생성기*/
-    function createWallData(startPoint, endPoint) {
-        const startWorldX = startPoint.gridX * gridSize;
-        const startWorldZ = startPoint.gridZ * gridSize;
-        const startWorldY = startPoint.gridY * 0.1;
-        
-        const endWorldX = endPoint.gridX * gridSize;
-        const endWorldZ = endPoint.gridZ * gridSize;
-        const endWorldY = endPoint.gridY * 0.1;
-
-        const dx = endWorldX - startWorldX;
-        const dz = endWorldZ - startWorldZ;
-
-        return {
-            id: currentWallMeshId,
-
-            startPoint: { ...startPoint },
-            endPoint: { ...endPoint },
-
-            midX: (startWorldX + endWorldX) / 2,
-            midZ: (startWorldZ + endWorldZ) / 2,
-            midY: (startWorldY + endWorldY) / 2,
-
-            wallLength: Math.hypot(dx, dz),
-            rotationY: -Math.atan2(dz, dx),
-
-            height: WALL_HEIGHT,
-            materialId: 'default-wall'
-        };
-    }
-
     /* 겹치는 봉 위치인지 확인하기 */
     function isSamePoint(a, b) {
         return (
@@ -341,24 +309,26 @@ export function createWallTool({
 }
 
 
-export function loadWall(scene, wallObject){
-    /* 벽에 소속된 창문도 함께 가져온다 */
+export function loadWall(
+    scene, 
+    wallObject
+){
+    /* endpoint, startpoint로 되어있는 원 데이터로 벽 mesh를 만듦 */
     const { id: objectId, data, windows = [] } = wallObject;
-    const mesh = createStructureInstance('wall-face', data);
+    const mesh = createStructureInstance('wall-face', null);
     
-    const id = addObject({
+    /* id를 로컬에 등록하기 */
+    addObject({
         type: 'wall-face',
         data,
         windows
     }, objectId);
 
-    mesh.userData.objectId = id;
-
+    mesh.userData.objectId = objectId;
     scene.add(mesh);
 
     return {
         mesh,
-        wallId: id,
         windows
     };
 }
@@ -448,4 +418,35 @@ function updateWallGeometry(
     wallMesh.geometry.dispose();
     wallMesh.geometry = nextGeometry;
     wallMesh.visible = true;
+}
+
+/* 벽 좌표 데이터 생성기*/
+function createWallData(startPoint, endPoint) {
+    const startWorldX = startPoint.gridX * gridSize;
+    const startWorldZ = startPoint.gridZ * gridSize;
+    const startWorldY = startPoint.gridY * 0.1;
+    
+    const endWorldX = endPoint.gridX * gridSize;
+    const endWorldZ = endPoint.gridZ * gridSize;
+    const endWorldY = endPoint.gridY * 0.1;
+
+    const dx = endWorldX - startWorldX;
+    const dz = endWorldZ - startWorldZ;
+
+    return {
+        id: currentWallMeshId,
+
+        startPoint: { ...startPoint },
+        endPoint: { ...endPoint },
+
+        midX: (startWorldX + endWorldX) / 2,
+        midZ: (startWorldZ + endWorldZ) / 2,
+        midY: (startWorldY + endWorldY) / 2,
+
+        wallLength: Math.hypot(dx, dz),
+        rotationY: -Math.atan2(dz, dx),
+
+        height: WALL_HEIGHT,
+        materialId: 'default-wall'
+    };
 }
