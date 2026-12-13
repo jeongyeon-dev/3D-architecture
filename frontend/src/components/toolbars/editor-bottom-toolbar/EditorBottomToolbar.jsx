@@ -8,7 +8,6 @@ import {
     LayoutGrid,
     Square,
     Trash2,
-    PenLine,
     Diamond,
     ChevronDown,
     ChevronUp
@@ -20,12 +19,11 @@ const rightTools = [
     { id: 'wall', buttonId: 'button-brick', label: '벽', icon: Square },
     { id: 'floor', buttonId: 'button-floor', label: '바닥', icon: Diamond },
     { id: 'roof', buttonId: 'button-roof', label: '지붕', icon: Triangle },
-    { id: 'window', buttonId: 'button-window', label: '창문', icon: LayoutGrid },
-    { id: 'editor', buttonId: 'button-editor', label: '편집기', icon: PenLine }
+    { id: 'window', buttonId: 'button-window', label: '창문', icon: LayoutGrid }
 ];
 
 export default function EditorBottomToolbar({ simulatorRef, floor, onFloorChange, projectId }) {
-    const [activeToolId, setActiveToolId] = useState('bulldoze');
+    const [activeToolId, setActiveToolId] = useState(null);
 
     /* 해당 프로젝트 편집 권한 보관하기 */
     const [authority, setAuthority] = useState(null);
@@ -49,11 +47,20 @@ export default function EditorBottomToolbar({ simulatorRef, floor, onFloorChange
     }, [projectId]);
 
 
+    /* 도구 선택: 다시 클릭하면 원복 */
     function selectTool(toolId) {
         if (!canEdit) return;
 
-        setActiveToolId(toolId);
-        simulatorRef.current?.setActiveToolId(toolId);
+        const nextToolId =
+            activeToolId === toolId
+                ? null
+                : toolId;
+
+        setActiveToolId(nextToolId);
+
+        simulatorRef.current?.setActiveToolId(
+            nextToolId ?? 'editor'
+        );
     }
 
     return (

@@ -11,8 +11,8 @@ export function createSimulator({
     onObjectCreateTransform,
     onObjectCreateEnd
 } = {}) {
-    /* 가변 속성 */
-    let activeToolId = '';
+    /* 가변 속성: 기본적으로 "편집기" 상태 */
+    let activeToolId = 'editor';
     let previousGridPosition = null;
 
     /* 생성 => 초기화 */
@@ -25,6 +25,7 @@ export function createSimulator({
         onObjectCreateEnd
     });
     scene.initialize(projectObjects);
+    scene.setRaycastTarget('editor');
 
     const land = createLand(1);
 
@@ -95,9 +96,10 @@ export function createSimulator({
                 return;
         }
 
-        /* 종료 되었을 경우 생성 중지하기 */
+        /* 종료 되었을 경우 생성 중지 && 편집기 상태로 전환 */
         if (result?.finished) {
-            activeToolId = '';
+            activeToolId = 'editor';
+            scene.setRaycastTarget('editor');
             scene.hideToolCursors();
         }
     });

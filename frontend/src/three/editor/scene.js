@@ -421,7 +421,7 @@ export function createScene({
         if (toolId == 'editor'){
             placement.setRaycastTargets(() => {
                 const targetMeshes = scene.children.filter(
-                    object => object.isMesh
+                    object => object.isMesh && object !== plate
                 );
 
                 return [
@@ -563,40 +563,11 @@ export function createScene({
         }
     }
 
-    /* 새 층 grid 범위 재설정 함수:
-       grid 선분 
-       → polygon 경계와 교차점 찾기 
-       → 선분을 여러 구간으로 나누기 
-       → 각 구간의 중점이 polygon 안인지 검사 
-       → 안쪽 구간만 grid에 다시 넣기. */
+    /* 새 층 grid 범위 재설정 함수*/
     function updateGridScope(currentFloorY){
-        // 수정 필요! 바로 아래
-        // const wallDataList = wallTool.getWallData();
-        // const supportWalls = wallDataList.filter((wallData) => {
-        //     const wallTopY = wallData.midY + wallData.height;
-
-        //     return Math.abs(wallTopY - currentFloorY) < 0.001;
-        // });
 
         clearUpperFloorGrid();
 
-        // if (supportWalls.length === 0) {
-        //     return;
-        // }
-
-        /* 벽을 기준으로 grid를 그릴 scope 만들기: Miter 연산 사용 */
-        // const miterWalls = calculateMiterWalls(
-        //     supportWalls,
-        //     GRID_SIZE_M, 
-        //     GRID_OUTER_RANGE * 2
-        // );
-
-        // const polygons = miterWalls.map((wall) => [
-        //     wall.startLeft,
-        //     wall.endLeft,
-        //     wall.endRight,
-        //     wall.startRight
-        // ]);
 
         upperFloorGrid = createGrid(
             LAND_SIZE_M,
@@ -607,16 +578,6 @@ export function createScene({
             currentFloorY + 0.01
         );
 
-        /* raycast용 빈 도형 만들기 */
-        // raycastMeshes = polygons.map((polygon) => {
-        //     const mesh = createInvisibleInstance('invisible-polygon', polygon);
-            
-        //     mesh.position.y = currentFloorY;
-        //     scene.add(mesh);
-        //     return mesh;
-        // });
-
-        // clipGrid(upperFloorGrid, polygons);
         scene.add(upperFloorGrid);
     }
 
