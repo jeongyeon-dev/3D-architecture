@@ -4,63 +4,85 @@ import { createBuildToolInstance } from '../assets/build-tool-assets.js';
 import { createStructureInstance } from '../assets/structure-assets.js';
 import { HOVER_ROOF_SPHERE_RADIUS, ROOF_ANGLE } from '../config.js';
 
+/* 로컬 저장소 */
 import { 
     addObject, 
-    addPlatformMesh
+    addPlatformMesh,
+    getObjectsByType
 } from "../project/project-state.js";
+
+
 
 
 export function createRoofTool({
     scene,
-    gridSize
+    gridSize,
+    onObjectCreateStart,
+    onObjectCreateTransform,
+    onObjectCreateEnd
 }){
     /* 빈 변수들 */
-    const confirmedRoofs = [];
     let currentStartPoint;
     let currentHoverPoint;
 
+    let roofPrismMesh;
+    let roofPrismMeshId;
+    let nearestParentObjectId;
 
-    /* 가시적 도구 객체들 호출 */
-    const hoverRoofPrism = createBuildToolInstance('hover-roof-prism');
+
+    /* 가시적 도구 객체들 */
     const hoverRoofDot = createBuildToolInstance('hover-roof-dot');
-
-    hoverRoofPrism.visible = false;
     hoverRoofDot.visible = false;
-
-    scene.add(hoverRoofPrism);
     scene.add(hoverRoofDot);
 
 
-    /* 실시간 좌표 갱신 */
+    /* 그냥 일 때: 커서 추적 */
     function updateHoverPoint(gridX, gridZ, gridY){
         currentHoverPoint = { gridX, gridZ, gridY };
 
+        /* 지붕 생성 전: 커서만 표현 */
         if(!currentStartPoint){
             updateHoverRoofDot(gridX, gridZ, gridY);
             return;
         }      
 
-        /* 실시간 hover 지붕 모형 생성 */
-        updateHoverRoofPrism();
+        /* 지붕 생성 중: 가시적 지붕 모형 표현 */
+        updateRoofPrism();
     }
 
-    /* 클릭하여 hoverPoint 확정 했을 때 */
+
+    /* 클릭 할 때: 확정 */
     function confirmPoint(gridX, gridZ, gridY){
         currentHoverPoint = { gridX, gridZ, gridY };
 
+        /* 첫 번째 클릭: mesh를 생성한다 */
         if(!currentStartPoint){
             currentStartPoint = currentHoverPoint;
-            hoverRoofDot.visible = false;
+            
+            roofPrismMesh = createStructureInstance('roof-prism');
+            roofPrismMesh.visible = false;
+            scene.add(roofPrismMesh);
+
+            /* 가장 가까운 플랫폼: 지붕 mesh의 부모가 됨 */
+            nearestParentObjectId = findNearestPlatformId(currentStartPoint);
+            
+            /* 소켓에 전송: 오브젝트 생성 시작 */
+            roofPrismMeshId = crypto.randomUUID();
+            onObjectCreateStart?.({ 
+                objectId: roofPrismMeshId, 
+                parentObjectId: nearestParentObjectId
+            });
+
             return;
         }
         
-        /* 이미 startPoint가 있으면 지붕 형태를 확정한다 */
+        /* 두 번째 클릭: 지붕 확정 */
         return commitCurrentBuildParts();
     }
 
+
     /* 도구 감추기 */
     function hide(){
-        hoverRoofPrism.visible = false;
         hoverRoofDot.visible = false;
     }
 
@@ -75,12 +97,26 @@ export function createRoofTool({
         hoverRoofDot.visible = true;
     }
 
-    function updateHoverRoofPrism(){
-        const prismData 
-            = createPrismData(currentStartPoint, currentHoverPoint);
+    /* 실시간 지붕 형태 변형 함수 */
+    function updateRoofPrism(){
+        const prismData = createPrismData(currentStartPoint, currentHoverPoint);
 
-        doPrismTransform(hoverRoofPrism, prismData);
-        hoverRoofPrism.visible = true;
+        /* 실제 변형은 이 함수에서 */
+        if(roofPrismMesh){
+            doPrismTransform(roofPrismMesh, prismData);
+            roofPrismMesh.visible = true;
+
+            /* 소켓에 전송: 오브젝트 생성 중 */
+            onObjectCreateTransform?.({
+                objectId: roofPrismMeshId,
+                parentObjectId: nearestParentObjectId,
+                data: {
+                    id: roofPrismMeshId,
+                    type: "roof",
+                    data: prismData
+                }
+            });
+        }
     }
 
     function createPrismData(startPoint, endPoint){
@@ -112,31 +148,59 @@ export function createRoofTool({
 
     /* 건설 확정: hover 객체 없애고 실제 모형 넣기 */
     function commitCurrentBuildParts(){
-        const prismData =
-            createPrismData(currentStartPoint, currentHoverPoint);
+        const prismData = createPrismData(currentStartPoint, currentHoverPoint);
+        doPrismTransform(roofPrismMesh, prismData);
 
-        const mesh = createStructureInstance('roof-prism');
-
-        doPrismTransform(mesh, prismData);
-
-        confirmedRoofs.push(mesh);
-        scene.add(mesh);
-
-        hoverRoofPrism.visible = false;
+        /* 초기화: 다음에 또 생성 가능하도록 */
         currentStartPoint = null;
         currentHoverPoint = null;
 
-        const id = addObject({
-            type: "roof",
-            data: prismData
+        /* 로컬에 등록 */
+        addObject({ type: "roof", data: prismData}, roofPrismMeshId );
+        roofPrismMesh.userData.objectId = roofPrismMeshId;
+
+        /* 소켓에 전송: 오브젝트 생성 종료 */
+        onObjectCreateEnd?.({
+            objectId: roofPrismMeshId,
+            parentObjectId: nearestParentObjectId,
+            data: {
+                id: roofPrismMeshId,
+                type: "roof",
+                data: prismData
+            }
         });
 
-        mesh.userData.objectId = id;
-
         return {
-            mesh,
+            roofPrismMesh,
             prismData
         };
+    }
+
+    /* 가장 가까운 플랫폼 찾기 */
+    function findNearestPlatformId(point) {
+        const worldPoint = new THREE.Vector3(
+            point.gridX * gridSize,
+            point.gridY * 0.1,
+            point.gridZ * gridSize
+        );
+
+        let nearestPlatform;
+        let nearestDistance = Infinity;
+        const platforms = getObjectsByType('platform');
+
+        for (const platform of platforms) {
+            const { midX, midZ, width, length } = platform.data;
+            const distanceX = Math.max( Math.abs(worldPoint.x - midX) - width / 2, 0 );
+            const distanceZ = Math.max( Math.abs(worldPoint.z - midZ) - length / 2, 0);
+            const distance = Math.hypot(distanceX, distanceZ);
+
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestPlatform = platform;
+            }
+        }
+
+        return nearestPlatform?.objectId ?? null;
     }
 
     return {

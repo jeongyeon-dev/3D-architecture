@@ -21,8 +21,12 @@ export function getObject(id){
 }
 
 export function getObjectsByType(type) {
-    return Array.from(objects.values())
-        .filter(object => object.type === type);
+    return Array.from(objects.entries())
+        .filter(([, object]) => object.type === type)
+        .map(([objectId, object]) => ({
+            objectId,
+            ...object
+        }));
 }
 
 export function getAllObjects(){

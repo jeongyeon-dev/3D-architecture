@@ -60,7 +60,7 @@ export function removeOutline(mesh) {
 
 
 /* gizmo 그리기 */
-export function createGizmo(mesh){
+export function createGizmo(mesh, { onMove } = {}){
 
     /* 선택된 mesh의 범위 구하기(가상의 box) */
     const box = new THREE.Box3().setFromObject(mesh);
@@ -78,7 +78,7 @@ export function createGizmo(mesh){
     const southArrow = createArrow(0, 0, 1, south);
 
     /* 2차원 기즈모 UI 생성 */
-    createGizmoBubble(mesh, center);
+    createGizmoBubble(mesh, { onMove });
 
     gizmo = new THREE.Group();
     gizmo.add(eastArrow, westArrow, northArrow, southArrow);
@@ -282,12 +282,12 @@ export function updateGizmoPosition(prismData) {
 /** 여기서 부턴 private 한 함수 **/
 
 /* 2차원 gizmo UI 생성 함수 */
-function createGizmoBubble(mesh){
+function createGizmoBubble(mesh, handlers){
     /* UI를 생성하고 */
     const bubbleElement = createGizmoBubbleElement();
     
     /* UI에 이벤트 기능을 적용하고 */
-    bindGizmoBubbleEvents(bubbleElement);
+    bindGizmoBubbleEvents(bubbleElement, handlers);
 
     /* UI가 위치할 공간을 설정한다 */
     gizmoBubble = new CSS2DObject(bubbleElement);
@@ -329,22 +329,30 @@ function createGizmoBubbleElement() {
 }
 
 /* 해당 UI에 이벤트를 붙이는 함수 */
-function bindGizmoBubbleEvents(element) {
+function bindGizmoBubbleEvents(element, { onMove }) {
     const moveButton = element.querySelector(
         '[data-action="move"]'
     );
 
-    moveButton.addEventListener('mousedown', stopEvent);
-    moveButton.addEventListener('mouseup', stopEvent);
+    /* 중앙: 이동 버튼 */
+    moveButton.addEventListener('mousedown', (event) => {
+        event.stopPropagation();
+        onMove?.('start');
+    });
+    moveButton.addEventListener('mouseup', (event) => {
+        event.stopPropagation();
+        onMove?.('end');
+    });
     moveButton.addEventListener('click', (event) => {
         event.stopPropagation();
-        console.log('이동 버튼 클릭');
+        onMove?.('click');
     });  
     
     const rotateCwButton = element.querySelector(
         '[data-action="rotate-cw"]'
     );
 
+    /* 우측: 회전 버튼 */
     rotateCwButton.addEventListener('mousedown', stopEvent);
     rotateCwButton.addEventListener('mouseup', stopEvent);
     rotateCwButton.addEventListener('click', (event) => {
@@ -356,6 +364,7 @@ function bindGizmoBubbleEvents(element) {
         '[data-action="rotate-ccw"]'
     );
 
+    /* 좌측: 회전 버튼 */
     rotateCcwButton.addEventListener('mousedown', stopEvent);
     rotateCcwButton.addEventListener('mouseup', stopEvent);
     rotateCcwButton.addEventListener('click', (event) => {

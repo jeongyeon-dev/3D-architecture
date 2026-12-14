@@ -162,6 +162,10 @@ export function receiveObjectCreateSync(
                     mesh = createStructureInstance('wall-face', null);
                     scene.add(mesh);
                     break;
+                case "roof":
+                    mesh = createStructureInstance("roof-prism");
+                    scene.add(mesh);
+                    break;
             }
 
             creatingMeshes.set(objectId, mesh);
@@ -174,7 +178,9 @@ export function receiveObjectCreateSync(
                 break;
             case "wall-face":
                 doWallTransform(objectData, mesh, wallRegistry);
-                console.log(objectData);
+                break;
+            case "roof":
+                doPrismTransform(mesh, objectData);
                 break;
         }
     }
@@ -206,6 +212,13 @@ export function receiveObjectCreateSync(
                 mesh,
                 wallRegistry
             );
+        }
+        /* 생성 완료된 object가 지붕이라면? => 딱히 뭐 없음 */
+        if (object.type === "roof") {
+            doPrismTransform(
+                mesh,
+                object.data
+            )
         }
     }
 

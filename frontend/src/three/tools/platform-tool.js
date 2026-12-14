@@ -40,7 +40,7 @@ export function createPlatformTool({
         }      
 
         /* 클릭 후 => 큐브 실시간 생성 */
-        updateHoverPlatformCube();
+        updatePlatformCube();
     }
 
     /* 클릭 할 때: 시작 or 확정 수행 */
@@ -87,7 +87,7 @@ export function createPlatformTool({
     }
 
     /* 실시간 플랫폼 육면체 변화 수행: 시작 및 끝점으로 육면체 데이터 생성 => mesh에 적용하기 */
-    function updateHoverPlatformCube(){
+    function updatePlatformCube(){
         const cubeData = createCubeData(currentStartPoint, currentHoverPoint);
 
         doCubeTransform(platformCubeMesh, cubeData);

@@ -37,10 +37,15 @@ export function createEditorTool({
     let currentSelectedMeshType;
     let currentHoveredMesh;
 
+    /* 변수: 오브젝트 변형용 */
     let draggingArrow = undefined;
     let dragStartPoint = undefined; 
     let hoveredArrow = undefined;
     let draggingMeshData = undefined;
+
+    /* 변수: 오브젝트 이동용 */
+    let movingMesh;
+    let movingMeshOrigin;
 
     let dragPlane;
 
@@ -67,6 +72,8 @@ export function createEditorTool({
                     updatePrismForm(currentSelectedMesh);
                     break;
                 case 'window':
+                    break;
+                case 'platform':
                     break;
                 default:
                     break;
@@ -106,7 +113,7 @@ export function createEditorTool({
         currentHoverPoint = { gridX, gridZ, gridY };
         const arrow = getArrow(object);
         
-        /* 화살표 클릭 시 => 드래그 시작 -- 소캣 전송 시작 */
+        /* 화살표 클릭 시: 드래그 시작으로 인지 */
         if(arrow){
             draggingArrow = arrow;
             dragStartPoint = currentHoverPoint;
@@ -131,7 +138,24 @@ export function createEditorTool({
 
         createOutline(currentSelectedMesh);
         createSelectionHighlight(currentSelectedMesh);
-        createGizmo(currentSelectedMesh);
+        createGizmo(currentSelectedMesh, {
+            /* 비동기?.. 추후 이해 필요 */
+            onMove(action) {
+                switch (action) {
+                    case 'start':
+                        movingMesh = currentSelectedMesh;
+                        movingMeshOrigin = { gridX, gridZ };
+                        break;
+                    case 'end':
+                        movingMesh = null;
+                        movingMeshOrigin = null;
+                        break;
+                    case 'click':
+                        // console.log('클릭 완료');
+                        break;
+                }
+            }
+        });
 
         /* 가상 drag plane y 위치 설정 */
         dragPlane = createInvisibleInstance(
@@ -164,10 +188,19 @@ export function createEditorTool({
         dragStartPoint = undefined;
     }
 
-    /* 도구 감추기 */
+    /* 도구 감추기: gizmo 포함 */
     function hide(){
         hoverRoofPrism.visible = false;
         hoverRoofDot.visible = false;
+
+        removeOutline(currentHoveredMesh);
+        removeOutline(currentSelectedMesh);
+        removeSelectionHighlight(currentSelectedMesh);
+        removeGizmo();
+
+        currentHoveredMesh = undefined;
+        currentSelectedMesh = undefined;
+        currentSelectedMeshType = undefined;
     }
 
     /* object에서 화살표만 빼오기 */
@@ -217,7 +250,7 @@ export function createEditorTool({
         currentHoveredMesh = object;
     }
 
-    /* currentSeletedMesh를 스케일링 하기 -- 소켓 전송 중 */
+    /* currentSeletedMesh를 스케일링 하기 */
     function updatePrismForm(mesh) {
         const prismData = draggingMeshData;
         const direction = draggingArrow.userData.direction;

@@ -145,7 +145,7 @@ export function createScene({
     let plate;
     let placement;
     let currentFloor = 1;
-    let raycastMeshes;
+    let raycastMeshes = [];
     
     let grid;
     let center
@@ -565,10 +565,7 @@ export function createScene({
 
     /* 새 층 grid 범위 재설정 함수*/
     function updateGridScope(currentFloorY){
-
         clearUpperFloorGrid();
-
-
         upperFloorGrid = createGrid(
             LAND_SIZE_M,
             LAND_SIZE_M,
@@ -577,8 +574,30 @@ export function createScene({
             center,
             currentFloorY + 0.01
         );
-
         scene.add(upperFloorGrid);
+
+        for (const mesh of raycastMeshes) {
+            scene.remove(mesh);
+            mesh.geometry.dispose();
+            mesh.material.dispose();
+        }
+
+        const floorPolygon = [
+            { x: 0,           z: 0 },
+            { x: LAND_SIZE_M, z: 0 },
+            { x: LAND_SIZE_M, z: LAND_SIZE_M },
+            { x: 0,           z: LAND_SIZE_M }
+        ];
+
+        const floorRaycastMesh = createInvisibleInstance(
+            'invisible-polygon',
+            floorPolygon
+        );
+
+        floorRaycastMesh.position.y = currentFloorY;
+        scene.add(floorRaycastMesh);
+
+        raycastMeshes = [floorRaycastMesh];
     }
 
     function clearUpperFloorGrid(){
