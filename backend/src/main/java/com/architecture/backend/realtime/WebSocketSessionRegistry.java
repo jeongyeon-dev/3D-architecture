@@ -153,6 +153,9 @@ public class WebSocketSessionRegistry {
                     makeObjectMessage(sender, payload)
                 );
             }
+
+            /* 오브젝트 이동 */
+
         }
 
         /* 전할 메시지 구성 검토 단계 */
@@ -160,7 +163,10 @@ public class WebSocketSessionRegistry {
             outgoingPayload = objectMapper.writeValueAsString(syncMessage);
         }
 
-        /* 수행이 제대로 안되었다는 것: 예 => lock으로 막힘 */
+        /* 
+         * 수행이 제대로 안되었다는 것 
+         * : outgoingPayload이 없음 => Lock으로 거절 됨
+         */
         if (outgoingPayload == null){
             if ("OBJECT_DRAG_START".equals(type)) {
                 /* 해당 오브젝트ID 기반 "거절됨" 메시지 및 transform 데이터를 편집 시도자에게 발송 */

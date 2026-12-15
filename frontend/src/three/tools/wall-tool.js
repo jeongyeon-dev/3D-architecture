@@ -297,6 +297,37 @@ export function createWallTool({
     }
 
 
+    /* 벽 좌표 데이터 생성기*/
+    function createWallData(startPoint, endPoint) {
+        const startWorldX = startPoint.gridX * gridSize;
+        const startWorldZ = startPoint.gridZ * gridSize;
+        const startWorldY = startPoint.gridY * 0.1;
+        
+        const endWorldX = endPoint.gridX * gridSize;
+        const endWorldZ = endPoint.gridZ * gridSize;
+        const endWorldY = endPoint.gridY * 0.1;
+
+        const dx = endWorldX - startWorldX;
+        const dz = endWorldZ - startWorldZ;
+
+        return {
+            id: currentWallMeshId,
+
+            startPoint: { ...startPoint },
+            endPoint: { ...endPoint },
+
+            midX: (startWorldX + endWorldX) / 2,
+            midZ: (startWorldZ + endWorldZ) / 2,
+            midY: (startWorldY + endWorldY) / 2,
+
+            wallLength: Math.hypot(dx, dz),
+            rotationY: -Math.atan2(dz, dx),
+
+            height: WALL_HEIGHT,
+            materialId: 'default-wall'
+        };
+    }
+
 
     return {
         hide,
@@ -418,35 +449,4 @@ function updateWallGeometry(
     wallMesh.geometry.dispose();
     wallMesh.geometry = nextGeometry;
     wallMesh.visible = true;
-}
-
-/* 벽 좌표 데이터 생성기*/
-function createWallData(startPoint, endPoint) {
-    const startWorldX = startPoint.gridX * gridSize;
-    const startWorldZ = startPoint.gridZ * gridSize;
-    const startWorldY = startPoint.gridY * 0.1;
-    
-    const endWorldX = endPoint.gridX * gridSize;
-    const endWorldZ = endPoint.gridZ * gridSize;
-    const endWorldY = endPoint.gridY * 0.1;
-
-    const dx = endWorldX - startWorldX;
-    const dz = endWorldZ - startWorldZ;
-
-    return {
-        id: currentWallMeshId,
-
-        startPoint: { ...startPoint },
-        endPoint: { ...endPoint },
-
-        midX: (startWorldX + endWorldX) / 2,
-        midZ: (startWorldZ + endWorldZ) / 2,
-        midY: (startWorldY + endWorldY) / 2,
-
-        wallLength: Math.hypot(dx, dz),
-        rotationY: -Math.atan2(dz, dx),
-
-        height: WALL_HEIGHT,
-        materialId: 'default-wall'
-    };
 }
