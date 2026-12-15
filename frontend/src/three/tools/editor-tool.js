@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 import { createBuildToolInstance } from '../assets/build-tool-assets.js';
 import { createInvisibleInstance } from '../assets/invisible-assets.js';
 import { GIZMO_OFFSET } from '../config.js';
@@ -45,7 +47,9 @@ export function createEditorTool({
 
     /* 변수: 오브젝트 이동용 */
     let movingMesh;
+    let movingMeshData;
     let movingMeshOrigin;
+    let movingMeshOriginPosition;
 
     let dragPlane;
 
@@ -64,6 +68,7 @@ export function createEditorTool({
     /* 마우스 커서 추적 */
     function updateHoverPoint(gridX, gridZ, gridY, object){
         currentHoverPoint = { gridX, gridZ, gridY };
+        let result;
 
         /* 드래그 하고 있을 경우 => 선택된 mesh를 type에 맞게 변형하기 */
         if (draggingArrow) {
@@ -79,19 +84,64 @@ export function createEditorTool({
                     break;
             }
         }
+
+        /* 누르고 있을 경우 => 선택된 mesh를 type에 맞게 이동시키기 */
+        if(movingMesh && movingMeshOrigin){
+            const movingGrid = { 
+                    gX: gridX - movingMeshOrigin.gridX,
+                    gZ: gridZ - movingMeshOrigin.gridZ,
+                    gY: gridY - movingMeshOrigin.gridY
+                };
+
+            switch(currentSelectedMeshType){
+                case 'roof':
+                    break;
+                case 'window':
+                    break;
+                /* 플랫폼은 x, z로만 움직인다 */
+                case 'platform':
+                    /* 이동할 좌표값을 구함 */
+                    const dragOffset = new THREE.Vector3(
+                        movingGrid.gX * gridSize,
+                        0,
+                        movingGrid.gZ * gridSize
+                    );
+                    /* 마우스 누른 순간의 origin을 기준으로 vector를 더한다 */
+                    currentSelectedMesh.position
+                        .copy(movingMeshOriginPosition)
+                        .add(dragOffset);
+
+                    /* gizmo 위치 변경하기 */
+                    movingMeshData.midX = currentSelectedMesh.position.x;
+                    movingMeshData.midZ = currentSelectedMesh.position.z;
+                    updateGizmoPosition(movingMeshData);
+
+                    /* 반환 객체 만들기: 플랫폼 grid 움직여야 하니 */
+                    result = {
+                        type: 'platform-move',
+                        mesh: currentSelectedMesh,
+                        data: movingMeshData
+                    };
+                    break;
+                default:
+                    break;
+            } 
+            
+            
+        }
+
         
         /* 커서 가리키는 오브젝트 하이라이트 하기 */
         highlightObject(object)
         
         /* 마우스 커서가 화살표를 가리키지 않는 경우 */
         const arrow = getArrow(object);
-        
         if(!arrow){
             if(hoveredArrow){
                 setGizmoArrowScale(hoveredArrow, 1);
                 hoveredArrow = undefined;    
             }
-            return;
+            return result;
         }
 
 
@@ -104,8 +154,9 @@ export function createEditorTool({
         if(arrow){
             setGizmoArrowScale(arrow, 1.2);
         }
-
         hoveredArrow = arrow;
+        
+        return result;
     }
 
     /* 마우스 클릭 */
@@ -139,17 +190,24 @@ export function createEditorTool({
         createOutline(currentSelectedMesh);
         createSelectionHighlight(currentSelectedMesh);
         createGizmo(currentSelectedMesh, {
-            /* 비동기?.. 추후 이해 필요 */
+            /* 비동기?.. 추후 이해 필요: gizmo UI로부터 이벤트 통신 */
             onMove(action) {
                 switch (action) {
+                    /* 마우스 누른 순간: 어떤 대상을, 기준 좌표는, 기준 위치(vector)는, 현 meshData는 */
                     case 'start':
                         movingMesh = currentSelectedMesh;
-                        movingMeshOrigin = { gridX, gridZ };
+                        movingMeshOrigin = { ...currentHoverPoint };
+                        movingMeshOriginPosition = currentSelectedMesh.position.clone();
+
+                        const objectId = currentSelectedMesh.userData.objectId;
+                        movingMeshData = structuredClone(getObject(objectId).data);
                         break;
+                    /* 마우스 뗀 순간 */
                     case 'end':
                         movingMesh = null;
                         movingMeshOrigin = null;
                         break;
+                    /* 현재는 필요 없음 */
                     case 'click':
                         // console.log('클릭 완료');
                         break;
@@ -305,7 +363,8 @@ export function createEditorTool({
         }
     }
 
-    /* Lock으로 편집 실패 시 적용하는 함수 */
+    /* Lock으로 편집 실패 시 적용하는 함수
+       : 현재 prism만 되어 있음 추후 수정 필요!! */
     function receiveObjectLockDenied(message) {
         const objectId = message.object_id;
         const originalTransformData = message.data;

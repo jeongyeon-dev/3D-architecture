@@ -127,8 +127,8 @@ export function createScene({
 
     /* 수신: 오브젝트 생성 */
     const objectCreateSync = receiveObjectCreateSync(scene, {
-        onPlatformCreated(data) {
-            drawGrid(data);
+        onPlatformCreated(data, objectId) {
+            drawGrid(data, objectId);
         },
         wallRegistry
     });
@@ -255,7 +255,7 @@ export function createScene({
         
         const platformData = getObjectsByType('platform');
         for(const data of platformData){
-            drawGrid(data.data);
+            drawGrid(data.data, data.objectId);
         }
 
         setupLights();
@@ -306,13 +306,16 @@ export function createScene({
 
         /* 만약 생성된 플랫폼 객체가 있다면? => 위에 grid 생성 */
         if(result?.platformCubeMesh){
-            drawGrid(result.cubeData);
+            drawGrid(
+                result.cubeData,
+                result.platformCubeMesh.userData.objectId
+            );
         }
         return result;
     }
 
     /* 플랫폼 위에 grid 그리기 */
-    function drawGrid(platformData){
+    function drawGrid(platformData, objectId){
         const platformGrid = createGrid(
             platformData.width,
             platformData.length,
@@ -322,9 +325,38 @@ export function createScene({
             platformData.height + 0.001
         );
 
+        platformGrid.userData.objectId = objectId;
         platformGrids.push(platformGrid);
         scene.add(platformGrid);
     }
+
+    /* 플랫폼 위의 grid 삭제하기 */
+    function removeGrid(objectId) {
+        const gridIndex = platformGrids.findIndex(
+            grid => grid.userData.objectId === objectId
+        );
+
+        if (gridIndex === -1) return;
+
+        const oldGrid = platformGrids[gridIndex];
+
+        scene.remove(oldGrid);
+
+        oldGrid.traverse((child) => {
+            child.geometry?.dispose();
+
+            if (Array.isArray(child.material)) {
+                child.material.forEach(
+                    material => material.dispose()
+                );
+            } else {
+                child.material?.dispose();
+            }
+        });
+
+        platformGrids.splice(gridIndex, 1);
+    }
+
 
 
     /* 바닥 도구 호출 함수들 */
@@ -359,7 +391,14 @@ export function createScene({
     
     /* 편집 도구 호출 함수들 */
     function updateEditorHover(gridX, gridZ, gridY, object) {
-        editorTool?.updateHoverPoint(gridX, gridZ, gridY, object);
+        const result = editorTool?.updateHoverPoint(gridX, gridZ, gridY, object);
+
+        /* 플랫폼 조작일 경우 grid를 다시 그린다 */
+        if (result?.type !== 'platform-move') return;
+        const objectId = result.mesh.userData.objectId;
+
+        removeGrid(objectId);
+        drawGrid(result.data, objectId);
     }
 
     function confirmEditorPoint(gridX, gridZ, gridY, object) {

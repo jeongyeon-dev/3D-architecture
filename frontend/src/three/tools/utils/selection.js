@@ -244,7 +244,7 @@ export function removeSelectionHighlight(mesh) {
 
 
 /* 화살표들 위치 재 position 하기 */
-export function updateGizmoPosition(prismData) {
+export function updateGizmoPosition(meshData) {
     const east = gizmo.children[0];
     const west = gizmo.children[1];
     const north = gizmo.children[2];
@@ -253,27 +253,27 @@ export function updateGizmoPosition(prismData) {
     const y = east.position.y;
 
     east.position.set(
-        prismData.midX + prismData.width / 2 + GIZMO_OFFSET,
+        meshData.midX + meshData.width / 2 + GIZMO_OFFSET,
         y,
-        prismData.midZ
+        meshData.midZ
     );
 
     west.position.set(
-        prismData.midX - prismData.width / 2 - GIZMO_OFFSET,
+        meshData.midX - meshData.width / 2 - GIZMO_OFFSET,
         y,
-        prismData.midZ
+        meshData.midZ
     );
 
     north.position.set(
-        prismData.midX,
+        meshData.midX,
         y,
-        prismData.midZ - prismData.length / 2 - GIZMO_OFFSET
+        meshData.midZ - meshData.length / 2 - GIZMO_OFFSET
     );
 
     south.position.set(
-        prismData.midX,
+        meshData.midX,
         y,
-        prismData.midZ + prismData.length / 2 + GIZMO_OFFSET
+        meshData.midZ + meshData.length / 2 + GIZMO_OFFSET
     );
 }
 

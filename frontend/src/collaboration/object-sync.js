@@ -201,7 +201,7 @@ export function receiveObjectCreateSync(
         /* 생성 완료된 object가 플랫폼이라면? => 위에 grid를 그린다 */
         if (object.type === "platform") {
             addPlatformMesh(mesh);
-            onPlatformCreated?.(object.data);
+            onPlatformCreated?.(object.data, objectId);
         }
         /* 생성 완료된 object가 벽이라면? => 벽 등록 창고에 넣고, 마지막 변환을 수행한다 */
         if (object.type === "wall-face") {
