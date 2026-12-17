@@ -155,6 +155,21 @@ public class WebSocketSessionRegistry {
             }
 
             /* 오브젝트 이동 */
+            case "OBJECT_MOVE_START" -> {
+                syncMessage = objectSync.startMoveObject(
+                    makeObjectMessage(sender, payload)
+                );
+            }
+            case "OBJECT_MOVE_TRANSFORM" -> {
+                syncMessage = objectSync.doMoveObject(
+                    makeObjectMessage(sender, payload)
+                );
+            }
+            case "OBJECT_MOVE_END" -> {
+                syncMessage = objectSync.endMoveObject(
+                    makeObjectMessage(sender, payload)
+                );
+            }
 
         }
 

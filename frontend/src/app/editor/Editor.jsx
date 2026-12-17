@@ -21,7 +21,10 @@ import {
     sendObjectDragEnd,
     sendObjectCreateStart,
     sendObjectCreateTransform,
-    sendObjectCreateEnd
+    sendObjectCreateEnd,
+    sendObjectMoveStart,
+    sendObjectMoveTransform,
+    sendObjectMoveEnd
 } from "../../collaboration/object-sync.js";
 
 /* 에디터 화면 구성요소 */
@@ -48,9 +51,8 @@ export default function Editor({ projectId }) {
                 projectId,
                 (message) => {
                     /** 여기는 서버 => 클라 수신하는 접합부 **/
-
-                    /* 소켓에서 받은 상대 마우스 커서를 three 쪽으로 보낸다 */
                     switch (message.type) {  
+                        /* 마우스 커서 위치 수신 */
                         case "CURSOR_MOVE":
                             simulatorRef.current?.updateRemoteCursor(message);
                             break;
@@ -145,6 +147,17 @@ export default function Editor({ projectId }) {
                     },
                     onObjectCreateEnd: ({ objectId, parentObjectId, data }) => {
                         sendObjectCreateEnd(projectId, objectId, parentObjectId, data);
+                    },
+
+                    /* 동기화: 오브젝트 이동(발신) */                   
+                    onObjectMoveStart: ({ objectId, data }) => {
+                        sendObjectMoveStart(projectId, objectId, data );
+                    },
+                    onObjectMoveTransform: ({ objectId, data }) => {
+                        sendObjectMoveTransform(projectId, objectId, data);
+                    },
+                    onObjectMoveEnd: ({ objectId, data }) => {
+                        sendObjectMoveEnd(projectId, objectId, data);
                     },
                 });
 

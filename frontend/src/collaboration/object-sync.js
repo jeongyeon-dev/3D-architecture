@@ -54,7 +54,7 @@ export function sendObjectDragEnd(projectId, objectId, data) {
 
 
 /** 수신부 **/
-export function receiveObjectSync(
+export function receiveObjectMoveSync(
     scene,
     wallRegistry
 ) {
@@ -226,6 +226,66 @@ export function receiveObjectCreateSync(
         receiveObjectCreateStart,
         receiveObjectCreateTransform,
         receiveObjectCreateEnd
+    };
+}
+
+
+
+/*** 오브젝트 이동 로직 ***/
+/** 발신부 **/
+/* Gizmo UI 누르기 시작: 오브젝트 이동 시작 */
+export function sendObjectMoveStart(projectId, objectId) {
+    sendSocketMessage({
+        type: 'OBJECT_MOVE_START',
+        projectId,
+        objectId
+    });
+}
+
+/*  Gizmo UI 누르고 드래그: 오브젝트 이동 중 */
+export function sendObjectMoveTransform(projectId, objectId, coordinates) {
+    sendSocketMessage({
+        type: 'OBJECT_TRANSFORM',
+        projectId,
+        objectId,
+        data: coordinates
+    });
+}
+
+/* Gizmo UI 누른 것 떼기: 오브젝트 이동 종료 */
+export function sendObjectMoveEnd(projectId, objectId, coordinates) {
+    sendSocketMessage({
+        type: 'OBJECT_MOVE_END',
+        projectId,
+        objectId,
+        data: coordinates
+    });
+}
+
+
+
+/** 수신부 **/
+export function receiveObjectMoveSync(
+    scene,
+    wallRegistry
+) {
+
+    function receiveObjectMoveStart(message) {
+
+    }
+
+    function receiveObjectMoveTransform(message) {
+
+    }
+
+    function receiveObjectMoveEnd(message) {
+
+    }
+
+    return {
+        receiveObjectMoveStart,
+        receiveObjectMoveTransform,
+        receiveObjectMoveEnd
     };
 }
 

@@ -4,12 +4,18 @@ import { createLand } from "./components/land.js";
 export function createSimulator({
     projectObjects = [],
     onCursorGridChange,
+    
     onObjectDragStart,
     onObjectTransform,
     onObjectDragEnd,
+    
     onObjectCreateStart,
     onObjectCreateTransform,
-    onObjectCreateEnd
+    onObjectCreateEnd,
+    
+    onObjectMoveStart,
+    onObjectMoveTransform,
+    onObjectMoveEnd
 } = {}) {
     /* 가변 속성: 기본적으로 "편집기" 상태 */
     let activeToolId = 'editor';
@@ -20,9 +26,14 @@ export function createSimulator({
         onObjectDragStart,
         onObjectTransform,
         onObjectDragEnd,
+        
         onObjectCreateStart,
         onObjectCreateTransform,
-        onObjectCreateEnd
+        onObjectCreateEnd,
+        
+        onObjectMoveStart,
+        onObjectMoveTransform,
+        onObjectMoveEnd
     });
     scene.initialize(projectObjects);
     scene.setRaycastTarget('editor');

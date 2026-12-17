@@ -27,7 +27,10 @@ export function createEditorTool({
     gridSize,
     onObjectDragStart,
     onObjectTransform,
-    onObjectDragEnd
+    onObjectDragEnd,
+    onObjectMoveStart,
+    onObjectMoveTransform,
+    onObjectMoveEnd
 }){
     /* 빈 변수들 */
     const confirmedRoofs = [];
@@ -100,12 +103,14 @@ export function createEditorTool({
                     break;
                 /* 플랫폼은 x, z로만 움직인다 */
                 case 'platform':
+
                     /* 이동할 좌표값을 구함 */
                     const dragOffset = new THREE.Vector3(
                         movingGrid.gX * gridSize,
                         0,
                         movingGrid.gZ * gridSize
                     );
+
                     /* 마우스 누른 순간의 origin을 기준으로 vector를 더한다 */
                     currentSelectedMesh.position
                         .copy(movingMeshOriginPosition)
@@ -122,6 +127,10 @@ export function createEditorTool({
                         mesh: currentSelectedMesh,
                         data: movingMeshData
                     };
+
+                    /* 소켓 전송 중: 오브젝트 이동 */
+                    const objectId = currentSelectedMesh.userData.objectId;
+                    onObjectMoveTransform?.({ objectId, data: currentHoverPoint });
                     break;
                 default:
                     break;
@@ -174,7 +183,7 @@ export function createEditorTool({
             const _object = getObject(objectId);
             draggingMeshData = structuredClone(_object.data);
 
-            /* 소켓 전송 시작 */
+            /* 소켓 전송 시작: 오브젝트 변형 */
             onObjectDragStart?.({ objectId });
             return;
         }
@@ -192,20 +201,26 @@ export function createEditorTool({
         createGizmo(currentSelectedMesh, {
             /* 비동기?.. 추후 이해 필요: gizmo UI로부터 이벤트 통신 */
             onMove(action) {
-                switch (action) {
+                const objectId = currentSelectedMesh.userData.objectId;
+                
+                switch (action) {             
                     /* 마우스 누른 순간: 어떤 대상을, 기준 좌표는, 기준 위치(vector)는, 현 meshData는 */
                     case 'start':
                         movingMesh = currentSelectedMesh;
                         movingMeshOrigin = { ...currentHoverPoint };
                         movingMeshOriginPosition = currentSelectedMesh.position.clone();
-
-                        const objectId = currentSelectedMesh.userData.objectId;
                         movingMeshData = structuredClone(getObject(objectId).data);
+
+                        /* 소켓 전송 시작: 오브젝트 이동 */
+                        onObjectMoveStart?.({ objectId, data: movingMeshOrigin });                        
                         break;
                     /* 마우스 뗀 순간 */
                     case 'end':
                         movingMesh = null;
                         movingMeshOrigin = null;
+
+                        /* 소켓 전송 종료: 오브젝트 이동 */
+                        onObjectMoveEnd?.({ objectId, data: { currentHoverPoint, movingMeshData }});
                         break;
                     /* 현재는 필요 없음 */
                     case 'click':

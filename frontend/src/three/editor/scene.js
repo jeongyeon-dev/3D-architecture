@@ -61,7 +61,10 @@ export function createScene({
     onObjectDragEnd,
     onObjectCreateStart,
     onObjectCreateTransform,
-    onObjectCreateEnd
+    onObjectCreateEnd,
+    onObjectMoveStart,
+    onObjectMoveTransform,
+    onObjectMoveEnd
 } = {}){
     /* 화면 생성 + 카메라 불러오기 */
     const gameWindow = document.getElementById('render-target');
@@ -244,9 +247,14 @@ export function createScene({
         editorTool = createEditorTool({
             scene,
             gridSize: GRID_SIZE_M,
+            
             onObjectDragStart,
             onObjectTransform,
-            onObjectDragEnd
+            onObjectDragEnd,
+            
+            onObjectMoveStart,
+            onObjectMoveTransform,
+            onObjectMoveEnd
         });
 
 

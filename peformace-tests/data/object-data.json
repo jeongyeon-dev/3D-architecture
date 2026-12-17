@@ -1,0 +1,112 @@
+[
+    {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "midX": 2,
+        "midZ": 2,
+        "baseY": 0.4,
+        "width": 2,
+        "length": 2,
+        "startPoint": { "gridX": 4, "gridY": 4, "gridZ": 4 },
+        "endPoint": { "gridX": 12, "gridY": 4, "gridZ": 12 },
+        "materialId": "default-roof"
+    },
+    {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "midX": 5,
+        "midZ": 2,
+        "baseY": 0.4,
+        "width": 2,
+        "length": 2,
+        "startPoint": { "gridX": 16, "gridY": 4, "gridZ": 4 },
+        "endPoint": { "gridX": 24, "gridY": 4, "gridZ": 12 },
+        "materialId": "default-roof"
+    },
+    {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "midX": 8,
+        "midZ": 2,
+        "baseY": 0.4,
+        "width": 2,
+        "length": 2,
+        "startPoint": { "gridX": 28, "gridY": 4, "gridZ": 4 },
+        "endPoint": { "gridX": 36, "gridY": 4, "gridZ": 12 },
+        "materialId": "default-roof"
+    },
+    {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "midX": 11,
+        "midZ": 2,
+        "baseY": 0.4,
+        "width": 2,
+        "length": 2,
+        "startPoint": { "gridX": 40, "gridY": 4, "gridZ": 4 },
+        "endPoint": { "gridX": 48, "gridY": 4, "gridZ": 12 },
+        "materialId": "default-roof"
+    },
+    {
+        "id": "10000000-0000-4000-8000-000000000005",
+        "midX": 14,
+        "midZ": 2,
+        "baseY": 0.4,
+        "width": 2,
+        "length": 2,
+        "startPoint": { "gridX": 52, "gridY": 4, "gridZ": 4 },
+        "endPoint": { "gridX": 60, "gridY": 4, "gridZ": 12 },
+        "materialId": "default-roof"
+    },
+    {
+        "id": "10000000-0000-4000-8000-000000000006",
+        "midX": 2,
+        "midZ": 5,
+        "baseY": 0.4,
+        "width": 2,
+        "length": 2,
+        "startPoint": { "gridX": 4, "gridY": 4, "gridZ": 16 },
+        "endPoint": { "gridX": 12, "gridY": 4, "gridZ": 24 },
+        "materialId": "default-roof"
+    },
+    {
+        "id": "10000000-0000-4000-8000-000000000007",
+        "midX": 5,
+        "midZ": 5,
+        "baseY": 0.4,
+        "width": 2,
+        "length": 2,
+        "startPoint": { "gridX": 16, "gridY": 4, "gridZ": 16 },
+        "endPoint": { "gridX": 24, "gridY": 4, "gridZ": 24 },
+        "materialId": "default-roof"
+    },
+    {
+        "id": "10000000-0000-4000-8000-000000000008",
+        "midX": 8,
+        "midZ": 5,
+        "baseY": 0.4,
+        "width": 2,
+        "length": 2,
+        "startPoint": { "gridX": 28, "gridY": 4, "gridZ": 16 },
+        "endPoint": { "gridX": 36, "gridY": 4, "gridZ": 24 },
+        "materialId": "default-roof"
+    },
+    {
+        "id": "10000000-0000-4000-8000-000000000009",
+        "midX": 11,
+        "midZ": 5,
+        "baseY": 0.4,
+        "width": 2,
+        "length": 2,
+        "startPoint": { "gridX": 40, "gridY": 4, "gridZ": 16 },
+        "endPoint": { "gridX": 48, "gridY": 4, "gridZ": 24 },
+        "materialId": "default-roof"
+    },
+    {
+        "id": "10000000-0000-4000-8000-000000000010",
+        "midX": 14,
+        "midZ": 5,
+        "baseY": 0.4,
+        "width": 2,
+        "length": 2,
+        "startPoint": { "gridX": 52, "gridY": 4, "gridZ": 16 },
+        "endPoint": { "gridX": 60, "gridY": 4, "gridZ": 24 },
+        "materialId": "default-roof"
+    }
+]

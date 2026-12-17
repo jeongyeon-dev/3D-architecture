@@ -1,0 +1,52 @@
+[
+    {
+        "username": "load_user_01",
+        "nickname": "LoadUser01",
+        "password": "test-password"
+    },
+    {
+        "username": "load_user_02",
+        "nickname": "LoadUser02",
+        "password": "test-password"
+    },
+    {
+        "username": "load_user_03",
+        "nickname": "LoadUser03",
+        "password": "test-password"
+    },
+    {
+        "username": "load_user_04",
+        "nickname": "LoadUser04",
+        "password": "test-password"
+    },
+    {
+        "username": "load_user_05",
+        "nickname": "LoadUser05",
+        "password": "test-password"
+    },
+    {
+        "username": "load_user_06",
+        "nickname": "LoadUser06",
+        "password": "test-password"
+    },
+    {
+        "username": "load_user_07",
+        "nickname": "LoadUser07",
+        "password": "test-password"
+    },
+    {
+        "username": "load_user_08",
+        "nickname": "LoadUser08",
+        "password": "test-password"
+    },
+    {
+        "username": "load_user_09",
+        "nickname": "LoadUser09",
+        "password": "test-password"
+    },
+    {
+        "username": "load_user_10",
+        "nickname": "LoadUser10",
+        "password": "test-password"
+    }
+]

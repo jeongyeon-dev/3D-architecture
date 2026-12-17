@@ -29,6 +29,7 @@ public class ObjectSync {
     private final ProjectObjectRelationService projectObjectRelationService;
 
 
+
     /** 오브젝트 변형 로직 **/
     /* 오브젝트 변형 시작 */
     public ObjectSyncMessage startManipulation(ObjectSyncMessage syncMessage){
@@ -63,7 +64,6 @@ public class ObjectSync {
         return syncMessage;
     }
 
-
     /* 오브젝트 변형 확정(끝) */
     @Transactional 
     public ObjectSyncMessage confirmManipulation(ObjectSyncMessage syncMessage){
@@ -96,10 +96,15 @@ public class ObjectSync {
     }
 
 
+
     /** 오브젝트 생성 로직 **/
     /* 생성 시작 */
     @Transactional 
     public ObjectSyncMessage startCreateObject(ObjectSyncMessage syncMessage){
+        /* 생성 초기라고 해도 락을 획득해야 한다 */
+        ObjectLockArguments arguments = assembleLockArguments(syncMessage);
+        if(!objectLockManager.tryAcquire(arguments)) return null;
+        
         objectSessionStore.putObject(
             syncMessage.projectId(),
             syncMessage.objectId(),
@@ -112,6 +117,10 @@ public class ObjectSync {
     /* 생성 중 */
     @Transactional
     public ObjectSyncMessage doCreateObject(ObjectSyncMessage syncMessage){
+        /* 락 갱신 */
+        ObjectLockArguments arguments = assembleLockArguments(syncMessage);
+        if(!objectLockManager.renewIfOwner(arguments)) return null;
+        
         objectSessionStore.putObject(
             syncMessage.projectId(),
             syncMessage.objectId(),
@@ -160,6 +169,33 @@ public class ObjectSync {
         return syncMessage;
     }
 
+
+
+    /** 오브젝트 이동 로직 **/
+    /* 이동 시작 */
+    public ObjectSyncMessage startMoveObject(ObjectSyncMessage syncMessage){
+        /* 락을 획득한다 */
+        ObjectLockArguments arguments = assembleLockArguments(syncMessage);
+        if(!objectLockManager.tryAcquire(arguments)) return null;
+
+        /* 종속된(해당 오브젝트와 함께 움직여야할) 객체들의 ID를 보내줘야 한다 */
+        
+        return syncMessage;
+    }
+
+
+    /* 이동 중 */
+    public ObjectSyncMessage doMoveObject(ObjectSyncMessage syncMessage){
+        return syncMessage;
+    }
+
+
+    /* 이동 종료 */
+    public ObjectSyncMessage endMoveObject(ObjectSyncMessage syncMessage){
+        /* 마찬가지로 종료 시에는 영속화를 수행한다 */
+
+        return syncMessage;
+    }
 
 
     /* argument 객체 만드는 헬퍼 함수 */
