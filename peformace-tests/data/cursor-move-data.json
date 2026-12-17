@@ -1,0 +1,9 @@
+{
+    "startGridX": 10,
+    "startGridZ": 10,
+    "gridY": 0,
+    "moveCount": 100,
+    "intervalMs": 20,
+    "step": 1,
+    "maxGridX": 50
+}

@@ -1,0 +1,59 @@
+{
+  "testRunDurationMs": 3848.1206,
+  "checks": {
+    "type": "rate",
+    "contains": "default",
+    "values": {
+      "passes": 10,
+      "fails": 0,
+      "rate": 1
+    },
+    "thresholds": {
+      "rate==1": {
+        "ok": true
+      }
+    }
+  },
+  "sentMessages": {
+    "type": "counter",
+    "contains": "default",
+    "values": {
+      "count": 229,
+      "rate": 59.509569424617304
+    }
+  },
+  "receivedMessages": {
+    "type": "counter",
+    "contains": "default",
+    "values": {
+      "count": 350,
+      "rate": 90.95349038696968
+    }
+  },
+  "websocketErrors": {
+    "contains": "default",
+    "values": {
+      "count": 8,
+      "rate": 2.0789369231307355
+    },
+    "thresholds": {
+      "count==0": {
+        "ok": false
+      }
+    },
+    "type": "counter"
+  },
+  "close1011": {
+    "type": "counter",
+    "contains": "default",
+    "values": {
+      "rate": 2.0789369231307355,
+      "count": 8
+    },
+    "thresholds": {
+      "count==0": {
+        "ok": false
+      }
+    }
+  }
+}
