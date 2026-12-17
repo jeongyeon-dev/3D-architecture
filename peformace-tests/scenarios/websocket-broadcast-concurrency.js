@@ -19,7 +19,7 @@
 /* 
  * 실행 명령어는 다음과 같다: 
  * 1-1. 서버 키기(serialization 활성화): cd backend && gradlew.bat bootRun
- * 1-2. 서버 키기(serialization 비활성화): cd backend && gradlew.bat bootRun --args="--websocket.send-serialization-enabled=true"
+ * 1-2. 서버 키기(serialization 비활성화): cd backend && gradlew.bat bootRun --args="--websocket.send-serialization-enabled=false"
  * 2. k6 시나리오 돌리기: k6 run .\peformace-tests\scenarios\websocket-broadcast-concurrency.js 
  */
 

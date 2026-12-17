@@ -171,7 +171,7 @@ public class ObjectSync {
 
 
 
-    /** 오브젝트 이동 로직 **/
+    /** 오브젝트 이동 로직 ... !!!  ... 구현 필요 **/
     /* 이동 시작 */
     public ObjectSyncMessage startMoveObject(ObjectSyncMessage syncMessage){
         /* 락을 획득한다 */

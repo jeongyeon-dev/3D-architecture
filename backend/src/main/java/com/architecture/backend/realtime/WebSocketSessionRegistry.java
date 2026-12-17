@@ -7,12 +7,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.handler.ConcurrentWebSocketSessionDecorator;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import com.architecture.backend.auth.UserEntity;
@@ -50,6 +52,12 @@ public class WebSocketSessionRegistry {
     private final Map<Integer, Set<String>> projectSessions = new ConcurrentHashMap<>();
 
 
+    /* 하나의 웹소켓 세션에 요청은 serialization 해서 보내는지 유무 설정: 테스트 용 */
+    @Value("${websocket.send-serialization-enabled:true}")
+    private boolean sendSerializationEnabled;
+
+
+
     /* 등록하는 함수 */
     public void register(WebSocketSession session){
         URI uri = session.getUri();
@@ -68,10 +76,17 @@ public class WebSocketSessionRegistry {
             .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
         String nickname = user.getNickname();
 
+        /* serialization에 따라 다르게 작용 */
+        WebSocketSession preparedSession = prepareSession(session);
 
         websocketSessions.put(
             session.getId(), 
-            new ProjectSession(session, userId, projectId, nickname)
+            new ProjectSession(
+                preparedSession, 
+                userId, 
+                projectId, 
+                nickname
+            )
         );
 
         projectSessions
@@ -270,6 +285,21 @@ public class WebSocketSessionRegistry {
             received.parentObjectId(),
             sender.session().getId(),
             received.data()
+        );
+    }
+
+
+    /* 세션을 어떠한 형태로 감쌀 것인지: serialization 유무 */
+    private WebSocketSession prepareSession(WebSocketSession session) {
+        if (!sendSerializationEnabled) {
+            return session;
+        }
+
+        /* 한 메시지 당 최대 10초, 전송되지 않은 누적 메세지 버퍼 최대 512KB */
+        return new ConcurrentWebSocketSessionDecorator(
+            session,
+            10_000,
+            512 * 1024
         );
     }
 }
