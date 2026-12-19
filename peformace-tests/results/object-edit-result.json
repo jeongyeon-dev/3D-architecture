@@ -1,24 +1,121 @@
 {
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+        {
+          "name": "WebSocket 연결 성공",
+          "path": "::WebSocket 연결 성공",
+          "id": "31c7d71cea49d6b521a5051868649766",
+          "passes": 10,
+          "fails": 0
+        }
+      ]
+  },
+  "options": {
+    "noColor": false,
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "max",
+      "p(90)",
+      "p(95)"
+    ],
+    "summaryTimeUnit": ""
+  },
+  "state": {
+    "isStdErrTTY": true,
+    "testRunDurationMs": 4148.199,
+    "isStdOutTTY": true
+  },
   "metrics": {
-    "http_reqs": {
+    "iterations": {
       "type": "counter",
       "contains": "default",
       "values": {
-        "count": 21,
-        "rate": 10.83917121632276
+        "count": 10,
+        "rate": 2.410684733302332
       }
     },
-    "http_req_failed": {
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 53.94172608695652,
+        "min": 4.515,
+        "med": 24.5182,
+        "max": 366.2997,
+        "p(90)": 82.18912,
+        "p(95)": 84.38472
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 0,
+        "med": 0,
+        "max": 7.9983,
+        "p(90)": 0,
+        "p(95)": 0,
+        "avg": 0.34775217391304347
+      }
+    },
+    "checks": {
       "type": "rate",
       "contains": "default",
       "values": {
-        "rate": 0,
-        "passes": 0,
-        "fails": 21
+        "fails": 0,
+        "rate": 1,
+        "passes": 10
+      },
+      "thresholds": {
+        "rate==1": {
+          "ok": true
+        }
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 73391,
+        "rate": 17692.256326179144
+      }
+    },
+    "ws_connecting": {
+      "values": {
+        "avg": 30.20019,
+        "min": 27.3538,
+        "med": 30.5621,
+        "max": 31.914,
+        "p(90)": 31.536720000000003,
+        "p(95)": 31.725360000000002
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "object_transform_message_latency": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 11,
+        "max": 117,
+        "p(90)": 59,
+        "p(95)": 84,
+        "avg": 20.409027777777776,
+        "min": 4
+      },
+      "thresholds": {
+        "p(95)<100": {
+          "ok": true
+        }
       }
     },
     "http_req_connecting": {
-      "type": "trend",
       "contains": "time",
       "values": {
         "avg": 0,
@@ -27,50 +124,101 @@
         "max": 0,
         "p(90)": 0,
         "p(95)": 0
+      },
+      "type": "trend"
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 54.37641304347826,
+        "min": 4.5165,
+        "med": 24.7475,
+        "max": 366.2997,
+        "p(90)": 82.3696,
+        "p(95)": 84.96809999999999
       }
     },
-    "vus": {
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0,
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "max": 0,
+        "p(90)": 0
+      }
+    },
+    "completed_object_edits": {
+      "values": {
+        "count": 10,
+        "rate": 2.410684733302332
+      },
+      "type": "counter",
+      "contains": "default"
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 2885.281,
+        "avg": 2884.5713699999997,
+        "min": 2881.8543,
+        "med": 2884.9675,
+        "max": 2885.5375,
+        "p(90)": 2885.0245
+      }
+    },
+    "ws_msgs_sent": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 180,
+        "rate": 43.39232519944198
+      }
+    },
+    "ws_sessions": {
+      "contains": "default",
+      "values": {
+        "count": 10,
+        "rate": 2.410684733302332
+      },
+      "type": "counter"
+    },
+    "ws_session_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 2881.99866,
+        "min": 2878.8762,
+        "med": 2882.11125,
+        "max": 2884.0599,
+        "p(90)": 2883.5469,
+        "p(95)": 2883.8034000000002
+      }
+    },
+    "vus_max": {
       "type": "gauge",
       "contains": "default",
       "values": {
-        "value": 1,
-        "min": 1,
-        "max": 1
+        "value": 10,
+        "min": 10,
+        "max": 10
       }
     },
-    "checks": {
-      "type": "rate",
-      "contains": "default",
+    "http_req_duration{expected_response:true}": {
       "values": {
-        "rate": 1,
-        "passes": 1,
-        "fails": 0
-      },
-      "thresholds": {
-        "rate==1": {
-          "ok": true
-        }
-      }
-    },
-    "http_req_receiving": {
-      "values": {
-        "avg": 0.33117142857142856,
-        "min": 0,
-        "med": 0.2764,
-        "max": 0.8972,
-        "p(90)": 0.7272,
-        "p(95)": 0.7433
+        "max": 366.2997,
+        "p(90)": 82.79090000000001,
+        "p(95)": 85.06565,
+        "avg": 56.452009090909094,
+        "min": 4.5165,
+        "med": 41.87805
       },
       "type": "trend",
       "contains": "time"
-    },
-    "data_sent": {
-      "type": "counter",
-      "contains": "data",
-      "values": {
-        "count": 13010,
-        "rate": 6715.1246440171
-      }
     },
     "websocket_errors": {
       "type": "counter",
@@ -85,136 +233,24 @@
         }
       }
     },
-    "http_req_duration{expected_response:true}": {
-      "type": "trend",
-      "contains": "time",
-      "values": {
-        "avg": 41.328580952380946,
-        "min": 4.2255,
-        "med": 17.5758,
-        "max": 81.1975,
-        "p(90)": 80.4821,
-        "p(95)": 81.0755
-      }
-    },
-    "http_req_waiting": {
-      "type": "trend",
-      "contains": "time",
-      "values": {
-        "min": 3.5133,
-        "med": 17.5758,
-        "max": 81.0995,
-        "p(90)": 80.2518,
-        "p(95)": 81.0755,
-        "avg": 40.997409523809516
-      }
-    },
-    "ws_msgs_sent": {
+    "websocket_received_messages": {
       "type": "counter",
       "contains": "default",
       "values": {
-        "count": 18,
-        "rate": 9.290718185419507
+        "count": 1620,
+        "rate": 390.5309267949778
       }
     },
-    "ws_session_duration": {
+    "http_req_failed": {
       "values": {
-        "avg": 1052.922,
-        "min": 1052.922,
-        "med": 1052.922,
-        "max": 1052.922,
-        "p(90)": 1052.922,
-        "p(95)": 1052.922
+        "rate": 0.043478260869565216,
+        "passes": 1,
+        "fails": 22
       },
-      "type": "trend",
-      "contains": "time"
-    },
-    "http_req_sending": {
-      "type": "trend",
-      "contains": "time",
-      "values": {
-        "avg": 0,
-        "min": 0,
-        "med": 0,
-        "max": 0,
-        "p(90)": 0,
-        "p(95)": 0
-      }
-    },
-    "http_req_blocked": {
-      "type": "trend",
-      "contains": "time",
-      "values": {
-        "avg": 0.5238666666666667,
-        "min": 0,
-        "med": 0,
-        "max": 11.0012,
-        "p(90)": 0,
-        "p(95)": 0
-      }
-    },
-    "ws_sessions": {
-      "contains": "default",
-      "values": {
-        "count": 1,
-        "rate": 0.5161510103010838
-      },
-      "type": "counter"
-    },
-    "ws_connecting": {
-      "contains": "time",
-      "values": {
-        "avg": 1.8652,
-        "min": 1.8652,
-        "med": 1.8652,
-        "max": 1.8652,
-        "p(90)": 1.8652,
-        "p(95)": 1.8652
-      },
-      "type": "trend"
-    },
-    "completed_object_edits": {
-      "type": "counter",
-      "contains": "default",
-      "values": {
-        "count": 1,
-        "rate": 0.5161510103010838
-      }
-    },
-    "http_req_duration": {
-      "type": "trend",
-      "contains": "time",
-      "values": {
-        "avg": 41.328580952380946,
-        "min": 4.2255,
-        "med": 17.5758,
-        "max": 81.1975,
-        "p(90)": 80.4821,
-        "p(95)": 81.0755
-      }
-    },
-    "object_edit_scenario_duration": {
-      "type": "trend",
-      "contains": "time",
-      "values": {
-        "max": 851,
-        "p(90)": 851,
-        "p(95)": 851,
-        "avg": 851,
-        "min": 851,
-        "med": 851
-      }
-    },
-    "iterations": {
-      "type": "counter",
-      "contains": "default",
-      "values": {
-        "count": 1,
-        "rate": 0.5161510103010838
-      }
+      "type": "rate",
+      "contains": "default"
     },
     "object_lock_denied": {
-      "type": "counter",
       "contains": "default",
       "values": {
         "count": 0,
@@ -224,113 +260,145 @@
         "count==0": {
           "ok": true
         }
-      }
+      },
+      "type": "counter"
     },
-    "vus_max": {
-      "type": "gauge",
-      "contains": "default",
-      "values": {
-        "value": 1,
-        "min": 1,
-        "max": 1
-      }
-    },
-    "iteration_duration": {
+    "object_edit_scenario_duration": {
       "type": "trend",
       "contains": "time",
       "values": {
-        "min": 1053.949,
-        "med": 1053.949,
-        "max": 1053.949,
-        "p(90)": 1053.949,
-        "p(95)": 1053.949,
-        "avg": 1053.949
+        "min": 850,
+        "med": 850,
+        "max": 851,
+        "p(90)": 851,
+        "p(95)": 851,
+        "avg": 850.3
       }
     },
-    "http_req_tls_handshaking": {
+    "http_req_sending": {
+      "type": "trend",
       "contains": "time",
       "values": {
-        "avg": 0,
-        "min": 0,
-        "med": 0,
-        "max": 0,
+        "max": 0.5069,
         "p(90)": 0,
-        "p(95)": 0
-      },
-      "type": "trend"
+        "p(95)": 0,
+        "avg": 0.02203913043478261,
+        "min": 0,
+        "med": 0
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 0.74094,
+        "p(95)": 0.8803699999999999,
+        "avg": 0.4126478260869565,
+        "min": 0,
+        "med": 0.4337,
+        "max": 0.9608
+      }
+    },
+    "object_db_write_count": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 170,
+        "min": 170,
+        "max": 170
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 10,
+        "min": 0,
+        "max": 10
+      }
+    },
+    "ws_msgs_received": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1620,
+        "rate": 390.5309267949778
+      }
     },
     "data_received": {
       "type": "counter",
       "contains": "data",
       "values": {
-        "count": 17356,
-        "rate": 8958.316934785611
+        "count": 711996,
+        "rate": 171639.7887372327
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 23,
+        "rate": 5.544574886595363
       }
     }
   },
   "setup_data": {
+    "metricAccessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDEiLCJzdWIiOiI1IiwiZXhwIjoxNzk3NzAyNDAxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3Njk4ODAxfQ.oM-GYicT3ES926shxsr1WY46mX3oPliU7kCSaDiEW1k",
     "projectId": 11,
     "assignments": [
       {
-        "username": "load_user_01",
-        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDEiLCJzdWIiOiI1IiwiZXhwIjoxNzk3NDk1NDQxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3NDkxODQxfQ.7Ot4bfP5QsRl1gsG88RUByKGkZt8xYs-WahRJzVg_14",
+        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDEiLCJzdWIiOiI1IiwiZXhwIjoxNzk3NzAyNDAxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3Njk4ODAxfQ.oM-GYicT3ES926shxsr1WY46mX3oPliU7kCSaDiEW1k",
         "initialData": {
+          "id": "10000000-0000-4000-8000-000000000001",
+          "midX": 2,
+          "length": 2,
+          "materialId": "default-roof",
+          "midZ": 2,
+          "startPoint": {
+            "gridY": 4,
+            "gridZ": 4,
+            "gridX": 4
+          },
+          "width": 2,
+          "baseY": 0.4,
           "endPoint": {
             "gridX": 12,
             "gridY": 4,
             "gridZ": 12
-          },
-          "id": "10000000-0000-4000-8000-000000000001",
-          "materialId": "default-roof",
-          "startPoint": {
-            "gridX": 4,
-            "gridY": 4,
-            "gridZ": 4
-          },
-          "length": 2,
-          "midX": 2,
-          "midZ": 2,
-          "width": 2,
-          "baseY": 0.4
+          }
         },
         "objectId": "10000000-0000-4000-8000-000000000001",
-        "userId": 5
+        "userId": 5,
+        "username": "load_user_01"
       },
       {
-        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDIiLCJzdWIiOiI2IiwiZXhwIjoxNzk3NDk1NDQxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3NDkxODQxfQ.ISCdt3C1ydH98N5s8YBZsrBwsDOOEH6jqYlUDvdE5Uk",
         "initialData": {
-          "width": 2,
-          "length": 2,
-          "startPoint": {
-            "gridX": 16,
-            "gridY": 4,
-            "gridZ": 4
-          },
-          "baseY": 0.4,
           "endPoint": {
             "gridX": 24,
             "gridY": 4,
             "gridZ": 12
           },
+          "length": 2,
+          "midX": 5,
+          "midZ": 2,
+          "width": 2,
+          "baseY": 0.4,
           "id": "10000000-0000-4000-8000-000000000002",
           "materialId": "default-roof",
-          "midX": 5,
-          "midZ": 2
+          "startPoint": {
+            "gridX": 16,
+            "gridY": 4,
+            "gridZ": 4
+          }
         },
         "objectId": "10000000-0000-4000-8000-000000000002",
         "userId": 6,
-        "username": "load_user_02"
+        "username": "load_user_02",
+        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDIiLCJzdWIiOiI2IiwiZXhwIjoxNzk3NzAyNDAxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3Njk4ODAxfQ.BTarEGWcQFOMCyK5OK64EfkjxFm9-I272zp2-gA9oAk"
       },
       {
-        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDMiLCJzdWIiOiI3IiwiZXhwIjoxNzk3NDk1NDQxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3NDkxODQxfQ.IIDK0HR3xqIQdeV_evW3Ia2NsJ2kIj7kgHAkb_2d2t4",
+        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDMiLCJzdWIiOiI3IiwiZXhwIjoxNzk3NzAyNDAxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3Njk4ODAxfQ.s-QZOwQX5s5wNjz1T810CECqKS--63XF42TLW6ab9eg",
         "initialData": {
-          "midX": 8,
-          "midZ": 2,
-          "startPoint": {
-            "gridZ": 4,
-            "gridX": 28,
-            "gridY": 4
-          },
           "baseY": 0.4,
           "endPoint": {
             "gridX": 36,
@@ -338,8 +406,15 @@
             "gridZ": 12
           },
           "id": "10000000-0000-4000-8000-000000000003",
+          "midX": 8,
+          "startPoint": {
+            "gridX": 28,
+            "gridY": 4,
+            "gridZ": 4
+          },
           "length": 2,
           "materialId": "default-roof",
+          "midZ": 2,
           "width": 2
         },
         "objectId": "10000000-0000-4000-8000-000000000003",
@@ -347,58 +422,66 @@
         "username": "load_user_03"
       },
       {
-        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDQiLCJzdWIiOiI4IiwiZXhwIjoxNzk3NDk1NDQxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3NDkxODQxfQ.trWaM2gINS-0BeIOQZVZkx9ZPiMSdgwyIkdA2hIeXoM",
         "initialData": {
+          "baseY": 0.4,
           "endPoint": {
             "gridX": 48,
             "gridY": 4,
             "gridZ": 12
           },
-          "midX": 11,
-          "midZ": 2,
-          "width": 2,
           "id": "10000000-0000-4000-8000-000000000004",
           "length": 2,
           "materialId": "default-roof",
+          "midX": 11,
+          "midZ": 2,
           "startPoint": {
             "gridX": 40,
             "gridY": 4,
             "gridZ": 4
           },
-          "baseY": 0.4
+          "width": 2
         },
         "objectId": "10000000-0000-4000-8000-000000000004",
         "userId": 8,
-        "username": "load_user_04"
+        "username": "load_user_04",
+        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDQiLCJzdWIiOiI4IiwiZXhwIjoxNzk3NzAyNDAxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3Njk4ODAxfQ.MFBOjitbah18TXCDqKt3PngjqA26jZgBwzSf01O5okI"
       },
       {
-        "userId": 9,
-        "username": "load_user_05",
-        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDUiLCJzdWIiOiI5IiwiZXhwIjoxNzk3NDk1NDQxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3NDkxODQxfQ.1LS-q20jYiM7u5ERhnTTN6eArUSbP5juvBPWhq3ydSg",
+        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDUiLCJzdWIiOiI5IiwiZXhwIjoxNzk3NzAyNDAxLCJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzk3Njk4ODAxfQ.OqQt5mkzsOS1QZRw5zQ3-1e-K7S7E9KK7UGt2AKMGJA",
         "initialData": {
+          "baseY": 0.4,
+          "id": "10000000-0000-4000-8000-000000000005",
+          "length": 2,
+          "materialId": "default-roof",
           "midX": 14,
+          "midZ": 2,
           "width": 2,
           "endPoint": {
             "gridX": 60,
             "gridY": 4,
             "gridZ": 12
           },
-          "id": "10000000-0000-4000-8000-000000000005",
-          "midZ": 2,
           "startPoint": {
             "gridX": 52,
             "gridY": 4,
             "gridZ": 4
-          },
-          "baseY": 0.4,
-          "length": 2,
-          "materialId": "default-roof"
+          }
         },
-        "objectId": "10000000-0000-4000-8000-000000000005"
+        "objectId": "10000000-0000-4000-8000-000000000005",
+        "userId": 9,
+        "username": "load_user_05"
       },
       {
-        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDYiLCJzdWIiOiIxMCIsImV4cCI6MTc5NzQ5NTQ0MSwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NzQ5MTg0MX0.2P1J0ovpYWttNyuqC2VRn_-0Q7GO9bQOJOB_iCr9ES4",
+        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDYiLCJzdWIiOiIxMCIsImV4cCI6MTc5NzcwMjQwMSwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NzY5ODgwMX0.McBC-euwFUjQ-33f74RLAGyaLaV_rkXnz3Yo-3qnVjg",
         "initialData": {
+          "startPoint": {
+            "gridX": 4,
+            "gridY": 4,
+            "gridZ": 16
+          },
+          "width": 2,
+          "length": 2,
+          "materialId": "default-roof",
           "baseY": 0.4,
           "endPoint": {
             "gridX": 12,
@@ -407,152 +490,113 @@
           },
           "id": "10000000-0000-4000-8000-000000000006",
           "midX": 2,
-          "midZ": 5,
-          "startPoint": {
-            "gridZ": 16,
-            "gridX": 4,
-            "gridY": 4
-          },
-          "width": 2,
-          "length": 2,
-          "materialId": "default-roof"
+          "midZ": 5
         },
         "objectId": "10000000-0000-4000-8000-000000000006",
         "userId": 10,
         "username": "load_user_06"
       },
       {
-        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDciLCJzdWIiOiIxMSIsImV4cCI6MTc5NzQ5NTQ0MiwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NzQ5MTg0Mn0.WB4cx3VX6AehQ-P9tHblDGIVv5NJLbpjQJhsdhhX_S0",
+        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDciLCJzdWIiOiIxMSIsImV4cCI6MTc5NzcwMjQwMSwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NzY5ODgwMX0.kCBShqlREJzSIw42z2FR4q25h5sPIlgecxtTkoyjuys",
         "initialData": {
-          "width": 2,
-          "id": "10000000-0000-4000-8000-000000000007",
-          "midX": 5,
-          "midZ": 5,
-          "baseY": 0.4,
           "endPoint": {
             "gridX": 24,
             "gridY": 4,
             "gridZ": 24
           },
-          "length": 2,
+          "id": "10000000-0000-4000-8000-000000000007",
           "materialId": "default-roof",
+          "midZ": 5,
           "startPoint": {
             "gridX": 16,
             "gridY": 4,
             "gridZ": 16
-          }
+          },
+          "width": 2,
+          "baseY": 0.4,
+          "length": 2,
+          "midX": 5
         },
         "objectId": "10000000-0000-4000-8000-000000000007",
         "userId": 11,
         "username": "load_user_07"
       },
       {
-        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDgiLCJzdWIiOiIxMiIsImV4cCI6MTc5NzQ5NTQ0MiwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NzQ5MTg0Mn0.ymAl8qDmUQIW9F5GeaHqqmQ58aWfGTh2OyGh_jEYU9Q",
+        "objectId": "10000000-0000-4000-8000-000000000008",
+        "userId": 12,
+        "username": "load_user_08",
+        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDgiLCJzdWIiOiIxMiIsImV4cCI6MTc5NzcwMjQwMSwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NzY5ODgwMX0.RXfV1o9IukSVB8WwqXfXrBIaRnr26rPdTviAg3StqiU",
         "initialData": {
-          "length": 2,
-          "midZ": 5,
-          "width": 2,
           "endPoint": {
-            "gridX": 36,
             "gridY": 4,
-            "gridZ": 24
+            "gridZ": 24,
+            "gridX": 36
           },
           "id": "10000000-0000-4000-8000-000000000008",
           "materialId": "default-roof",
           "midX": 8,
+          "width": 2,
+          "baseY": 0.4,
+          "length": 2,
+          "midZ": 5,
           "startPoint": {
             "gridX": 28,
             "gridY": 4,
             "gridZ": 16
-          },
-          "baseY": 0.4
-        },
-        "objectId": "10000000-0000-4000-8000-000000000008",
-        "userId": 12,
-        "username": "load_user_08"
+          }
+        }
       },
       {
+        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDkiLCJzdWIiOiIxMyIsImV4cCI6MTc5NzcwMjQwMSwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NzY5ODgwMX0.YOC_K8YukMfRLFKpVjxTFYh2GCie6VLYAY0tn7zrzOI",
         "initialData": {
           "baseY": 0.4,
-          "id": "10000000-0000-4000-8000-000000000009",
-          "midX": 11,
-          "startPoint": {
-            "gridX": 40,
-            "gridY": 4,
-            "gridZ": 16
-          },
-          "width": 2,
           "endPoint": {
             "gridY": 4,
             "gridZ": 24,
             "gridX": 48
           },
+          "id": "10000000-0000-4000-8000-000000000009",
+          "midX": 11,
+          "midZ": 5,
           "length": 2,
           "materialId": "default-roof",
-          "midZ": 5
+          "startPoint": {
+            "gridX": 40,
+            "gridY": 4,
+            "gridZ": 16
+          },
+          "width": 2
         },
         "objectId": "10000000-0000-4000-8000-000000000009",
         "userId": 13,
-        "username": "load_user_09",
-        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMDkiLCJzdWIiOiIxMyIsImV4cCI6MTc5NzQ5NTQ0MiwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NzQ5MTg0Mn0.kU1IPefhRMoCskaW7ABQgm8Mx36oIVWD5j5l6UvbCXQ"
+        "username": "load_user_09"
       },
       {
-        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMTAiLCJzdWIiOiIxNCIsImV4cCI6MTc5NzQ5NTQ0MiwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NzQ5MTg0Mn0.-ZLYJsijf5w3kNS018ybHyEOI-lapSXc93lYmLXYoe8",
+        "accessToken": "eyJraWQiOiI3bklLWkppdlM1VjdJaG5hRWhDTHBCdEwtOWh2VUFoQVAtaklXWVZzRlRrIiwiYWxnIjoiSFMyNTYifQ.eyJuaWNrbmFtZSI6IkxvYWRVc2VyMTAiLCJzdWIiOiIxNCIsImV4cCI6MTc5NzcwMjQwMSwidG9rZW5fdHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NzY5ODgwMX0.jEIr_G8EY9K7hGTYiAxSGxILDJrtyDrcy3JL582q2lY",
         "initialData": {
-          "baseY": 0.4,
           "endPoint": {
             "gridX": 60,
             "gridY": 4,
             "gridZ": 24
           },
           "id": "10000000-0000-4000-8000-000000000010",
-          "length": 2,
           "materialId": "default-roof",
-          "midX": 14,
-          "midZ": 5,
           "startPoint": {
             "gridX": 52,
             "gridY": 4,
             "gridZ": 16
           },
-          "width": 2
+          "width": 2,
+          "baseY": 0.4,
+          "length": 2,
+          "midX": 14,
+          "midZ": 5
         },
         "objectId": "10000000-0000-4000-8000-000000000010",
         "userId": 14,
         "username": "load_user_10"
       }
-    ]
-  },
-  "root_group": {
-    "name": "",
-    "path": "",
-    "id": "d41d8cd98f00b204e9800998ecf8427e",
-    "groups": [],
-    "checks": [
-        {
-          "id": "31c7d71cea49d6b521a5051868649766",
-          "passes": 1,
-          "fails": 0,
-          "name": "WebSocket 연결 성공",
-          "path": "::WebSocket 연결 성공"
-        }
-      ]
-  },
-  "options": {
-    "summaryTrendStats": [
-      "avg",
-      "min",
-      "med",
-      "max",
-      "p(90)",
-      "p(95)"
     ],
-    "summaryTimeUnit": "",
-    "noColor": true
-  },
-  "state": {
-    "testRunDurationMs": 1937.4175,
-    "isStdOutTTY": false,
-    "isStdErrTTY": false
+    "dbWriteStart": 0
   }
 }

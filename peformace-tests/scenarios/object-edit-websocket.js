@@ -17,12 +17,13 @@
 
 /* 
  * 실행 명령어는 다음과 같다: 
- * 1. 서버 키기: cd backend && gradlew.bat bootRun
+ * 1-1. 서버 키기(계층 분리 활성화): cd backend && gradlew.bat bootRun
+ * 1-2. 서버 키기(계층 분리 비활성화): cd backend && gradlew.bat bootRun --args="--object-sync.persistence-separation-enabled=false"
  * 2. k6 시나리오 돌리기: k6 run .\peformace-tests\scenarios\object-edit-websocket.js 
  */
 
 
-import { Trend, Counter } from 'k6/metrics';
+import { Trend, Counter, Gauge } from 'k6/metrics';
 import { prepareUsers } from '../helpers/auth.js';
 import { prepareProjectFixture} from '../helpers/project-fixture.js';
 
@@ -39,6 +40,8 @@ import {
     getFinalPrismData
 } from '../helpers/client-inputs.js';
 
+import { getDbWriteCount } from '../helpers/server-metrics.js';
+
 
 /* 테스트 사용자 10명의 정보를 초기화 단계에서 한 번만 읽는다. */
 const USER_DATA = JSON.parse(open('../data/user-data.json'));
@@ -48,9 +51,10 @@ const TRANSFORM_INTERVAL_MS = Number(__ENV.TRANSFORM_INTERVAL_MS || 50);
 /* 전체 드래그 시나리오 실행시간을 기록. */
 const editScenarioDuration = new Trend('object_edit_scenario_duration', true);
 
-/* 정상적으로 완료된 드래그 횟수를 기록. */
+/* 지표 count하기. */
 const completedEditCount = new Counter('completed_object_edits');
-
+const transformMessageLatency = new Trend('object_transform_message_latency', true);
+const dbWriteCount = new Gauge('object_db_write_count');
 
 /* k6 가상 사용자 수와 반복 횟수를 설정한다. */
 export const options = {
@@ -74,6 +78,14 @@ export const options = {
 
         object_lock_denied: [
             'count==0'
+        ],
+
+        object_lock_denied: [
+            'count==0'
+        ],
+
+        object_transform_message_latency: [
+            'p(95)<100'
         ]
     }
 };
@@ -85,8 +97,15 @@ export const options = {
  */
 export function setup() {
     const users = prepareUsers(USER_DATA);
+    const fixture = prepareProjectFixture(users);
 
-    return prepareProjectFixture(users);
+    return {
+        ...fixture,
+        dbWriteStart: getDbWriteCount(
+            users[0].accessToken
+        ),
+        metricAccessToken: users[0].accessToken
+    };
 }
 
 
@@ -117,6 +136,15 @@ export default function objectEditWebSocket(setupData) {
                 console.error(
                     `${assignment.username}: WebSocket 오류: ${error}`
                 );
+            },
+            "OBJECT_TRANSFORM"(message) {
+                const sentAt = message.data?._k6SentAt;
+
+                if (sentAt != null) {
+                    transformMessageLatency.add(
+                        Date.now() - sentAt
+                    );
+                }
             }
         },
         (socket) => {
@@ -136,13 +164,15 @@ export default function objectEditWebSocket(setupData) {
                         socket,
                         setupData.projectId,
                         assignment.objectId,
-                        frame
+                        {
+                            ...frame,
+                            _k6SentAt: Date.now()
+                        }
                     );
                 }, (index + 1) * TRANSFORM_INTERVAL_MS);
             });
 
-            const endDelay =
-                (frames.length + 1) * TRANSFORM_INTERVAL_MS;
+            const endDelay = (frames.length + 1) * TRANSFORM_INTERVAL_MS;
 
             /* 마지막 상태 확정 후 연결 종료 */
             socket.setTimeout(() => {
@@ -158,9 +188,20 @@ export default function objectEditWebSocket(setupData) {
 
                 socket.setTimeout(() => {
                     closeProjectSocket(socket);
-                }, 200);
+                }, 2000);
             }, endDelay);
         }
+    );
+}
+
+/* 모든 VU 실행이 끝난 후 DB 저장 횟수 계산 */
+export function teardown(setupData) {
+    const dbWriteEnd = getDbWriteCount(
+        setupData.metricAccessToken
+    );
+
+    dbWriteCount.add(
+        dbWriteEnd - setupData.dbWriteStart
     );
 }
 

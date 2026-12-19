@@ -2,7 +2,9 @@ package com.architecture.backend.realtime.objectSync;
 
 import java.time.LocalDateTime;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import io.micrometer.core.instrument.MeterRegistry;
 
 import com.architecture.backend.config.ResourceNotFoundException;
 import com.architecture.backend.project.projectObject.ProjectObjectEntity;
@@ -28,6 +30,14 @@ public class ObjectSync {
     /* 오브젝트 간 관계 정보를 저장하기 위해 */
     private final ProjectObjectRelationService projectObjectRelationService;
 
+
+    /* DB 왕복 측정하기 */
+    private final MeterRegistry meterRegistry;
+
+
+    /* 테스트 용: DB 영속화 분리를 사용 혹은 안했냐 유무 */
+    @Value("${object-sync.persistence-separation-enabled:true}")
+    private boolean persistenceSeparationEnabled;
 
 
     /** 오브젝트 변형 로직 **/
@@ -61,6 +71,30 @@ public class ObjectSync {
             syncMessage.data()
         );
 
+        /* 영속화 분리가 꺼진 비교군: 매번 DB 반영 */
+        if (!persistenceSeparationEnabled) {
+            ProjectObjectEntity targetObject =
+                projectObjectRepository
+                    .findByProjectIdAndObjectId(
+                        syncMessage.projectId(),
+                        syncMessage.objectId()
+                    )
+                    .orElseThrow(() ->
+                        new ResourceNotFoundException("해당 객체가 없습니다.")
+                    );
+
+            ObjectNode updatedObject = (ObjectNode) targetObject
+                    .getObjectData()
+                    .deepCopy();
+
+            /* DB에 반영 */
+            updatedObject.set("data", syncMessage.data());
+            targetObject.update(updatedObject, LocalDateTime.now());
+            projectObjectRepository.saveAndFlush(targetObject);
+
+            meterRegistry.counter("object.db.write").increment();
+        }
+
         return syncMessage;
     }
 
@@ -85,6 +119,11 @@ public class ObjectSync {
         updatedObject.set("data", syncMessage.data());
         targetObject.update(updatedObject, LocalDateTime.now());
         projectObjectRepository.saveAndFlush(targetObject);       
+
+        /* DB write 측정하기 */
+        meterRegistry
+            .counter("object.db.write")
+            .increment();
 
 
         /* 인메모리 계층에서 해당 객체를 지운다 */

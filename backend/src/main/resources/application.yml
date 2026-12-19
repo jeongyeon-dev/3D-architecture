@@ -27,3 +27,11 @@ app:
     refresh-token-minutes: ${REFRESH_TOKEN_EXPIRE_MINUTES:720}
 websocket:
   send-serialization-enabled: true
+object-sync:
+  persistence-separation-enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, metrics
+        

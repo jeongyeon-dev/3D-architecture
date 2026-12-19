@@ -52,7 +52,7 @@ public class WebSocketSessionRegistry {
     private final Map<Integer, Set<String>> projectSessions = new ConcurrentHashMap<>();
 
 
-    /* 하나의 웹소켓 세션에 요청은 serialization 해서 보내는지 유무 설정: 테스트 용 */
+    /* 테스트 용: 하나의 웹소켓 세션에 요청은 serialization 해서 보내는지 유무 설정  */
     @Value("${websocket.send-serialization-enabled:true}")
     private boolean sendSerializationEnabled;
 
