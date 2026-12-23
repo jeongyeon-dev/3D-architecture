@@ -232,6 +232,17 @@ public class ObjectSync {
     /* 이동 종료 */
     public ObjectSyncMessage endMoveObject(ObjectSyncMessage syncMessage){
         /* 마찬가지로 종료 시에는 영속화를 수행한다 */
+        ProjectObjectEntity targetObject 
+                = projectObjectRepository.findByProjectIdAndObjectId(
+                        syncMessage.projectId(), 
+                        syncMessage.objectId()
+                    )
+                    .orElseThrow(()-> new ResourceNotFoundException("해당 객체가 없습니다."));
+        
+        ObjectNode updatedObject = (ObjectNode) targetObject.getObjectData().deepCopy();         
+        updatedObject.set("data", syncMessage.data());
+        targetObject.update(updatedObject, LocalDateTime.now());
+        projectObjectRepository.saveAndFlush(targetObject);  
 
         return syncMessage;
     }

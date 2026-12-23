@@ -279,11 +279,22 @@ export function receiveObjectMoveSync(
     /* 움직일 대상 객체 */
     let mesh;
     let meshOrigin;
-
+    let objectId;
+    let objectType;
+    let dataOrigin;
+    let movingData;
 
     function receiveObjectMoveStart(message) {
-        mesh = findObjectMesh(scene, message.object_id);
+        objectId = message.object_id;
+
+        const object = getObject(objectId);
+        mesh = findObjectMesh(scene, objectId);
         meshOrigin = mesh.position.clone();
+
+        /* 좌표 재 랜더링 하기 위한 변수들 */
+        objectType = object.type;
+        dataOrigin = structuredClone(object.data);
+        movingData = structuredClone(object.data);
     }
 
     function receiveObjectMoveTransform(message) {
@@ -302,11 +313,22 @@ export function receiveObjectMoveSync(
                         0,
                         gZ * GRID_SIZE_M
                     );
+
+                    /* drawGrid에 사용될 플랫폼 데이터 */
+                    movingData = {
+                        ...dataOrigin,
+                        midX: dataOrigin.midX + dragOffset.x,
+                        midZ: dataOrigin.midZ + dragOffset.z
+                    };
                     
                     /* 해당 mesh에 움직임 반영 */
                     mesh.position
                         .copy(meshOrigin)
                         .add(dragOffset);
+
+                    /* 좌표 다시 그리기 */
+                    removeGrid(objectId);
+                    drawGrid(movingData, objectId);
                     break;
             }   
         }
@@ -320,6 +342,9 @@ export function receiveObjectMoveSync(
         switch (type) {
             case 'platform':
                 doCubeTransform(mesh, message.data);
+                
+                removeGrid(objectId);
+                drawGrid(message.data, objectId);    
                 break;
 
             case 'roof':
@@ -330,8 +355,13 @@ export function receiveObjectMoveSync(
                 break;
         }
 
+        /* 변수 초기화 */
         mesh = null;
         meshOrigin = null;
+        objectId = null;
+        objectType = null;
+        dataOrigin = null;
+        movingData = null;
     }
 
     return {
