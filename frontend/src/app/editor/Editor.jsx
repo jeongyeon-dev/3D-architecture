@@ -85,6 +85,17 @@ export default function Editor({ projectId }) {
                             simulatorRef.current?.receiveObjectCreateEnd(message);
                             break;
 
+                        /* 오브젝트 이동 동기화 수신 */
+                        case "OBJECT_MOVE_START":
+                            simulatorRef.current?.receiveObjectMoveStart(message);
+                            break;
+                        case "OBJECT_MOVE_TRANSFORM":
+                            simulatorRef.current?.receiveObjectMoveTransform(message);
+                            break;
+                        case "OBJECT_MOVE_END":
+                            simulatorRef.current?.receiveObjectMoveEnd(message);
+                            break;
+
                         /* 오브젝트 LOCK으로 접근 실패 시 */
                         case "OBJECT_LOCK_DENIED":
                             simulatorRef.current?.receiveObjectLockDenied(message);

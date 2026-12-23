@@ -8,10 +8,13 @@ import { doPrismTransform } from './roof-tool.js';
 import { 
     createOutline, 
     removeOutline,
+    
     createGizmo,
     removeGizmo,
+    
     createSelectionHighlight,
     removeSelectionHighlight,
+    
     setGizmoArrowScale,
     updateGizmoPosition
 } from './utils/selection.js';
@@ -25,9 +28,11 @@ import {
 export function createEditorTool({
     scene,
     gridSize,
+    
     onObjectDragStart,
     onObjectTransform,
     onObjectDragEnd,
+    
     onObjectMoveStart,
     onObjectMoveTransform,
     onObjectMoveEnd
@@ -130,7 +135,7 @@ export function createEditorTool({
 
                     /* 소켓 전송 중: 오브젝트 이동 */
                     const objectId = currentSelectedMesh.userData.objectId;
-                    onObjectMoveTransform?.({ objectId, data: currentHoverPoint });
+                    onObjectMoveTransform?.({ objectId, data: movingGrid });
                     break;
                 default:
                     break;
@@ -219,8 +224,8 @@ export function createEditorTool({
                         movingMesh = null;
                         movingMeshOrigin = null;
 
-                        /* 소켓 전송 종료: 오브젝트 이동 */
-                        onObjectMoveEnd?.({ objectId, data: { currentHoverPoint, movingMeshData }});
+                        /* 소켓 전송 종료: 오브젝트 이동 - 영속화를 위해 meshData를 받는다 */
+                        onObjectMoveEnd?.({ objectId, data: movingMeshData });
                         break;
                     /* 현재는 필요 없음 */
                     case 'click':

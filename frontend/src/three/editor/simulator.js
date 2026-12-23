@@ -171,6 +171,18 @@ export function createSimulator({
             scene.receiveObjectCreateEnd(message);
         },
 
+        /* 동기화: 오브젝트 이동(수신) */
+        receiveObjectMoveStart(message) {
+            scene.receiveObjectMoveStart(message);
+        },
+        receiveObjectMoveTransform(message) {
+            scene.receiveObjectMoveTransform(message);
+        },
+        receiveObjectMoveEnd(message) {
+            scene.receiveObjectMoveEnd(message);
+        },
+
+
         /* 동기화: 락 거절 */
         receiveObjectLockDenied(message){
             scene.receiveObjectLockDenied(message);

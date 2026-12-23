@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 import { sendSocketMessage } from "./project-socket";
 
 
@@ -18,6 +20,9 @@ import {
 
 /* gizmo 동기화용 */
 import { updateGizmoPosition } from "../three/tools/utils/selection.js";
+
+
+import { GRID_SIZE_M } from '../three/config.js';
 
 
 
@@ -130,8 +135,9 @@ export function sendObjectCreateEnd(projectId, objectId, parentObjectId, data) {
 /* 수신부 */
 export function receiveObjectCreateSync(
     scene, 
-    { onPlatformCreated,     
-      wallRegistry
+    { 
+        onPlatformCreated,     
+        wallRegistry
     },
 ) {
     /* 동시에 여러 개를 수신할 수 있음 */
@@ -245,7 +251,7 @@ export function sendObjectMoveStart(projectId, objectId) {
 /*  Gizmo UI 누르고 드래그: 오브젝트 이동 중 */
 export function sendObjectMoveTransform(projectId, objectId, coordinates) {
     sendSocketMessage({
-        type: 'OBJECT_TRANSFORM',
+        type: 'OBJECT_MOVE_TRANSFORM',
         projectId,
         objectId,
         data: coordinates
@@ -264,22 +270,68 @@ export function sendObjectMoveEnd(projectId, objectId, coordinates) {
 
 
 
-/** 수신부 **/
+/** 수신부: 현재는 단일 객체만 이동하는 것을 구현한다 **/
 export function receiveObjectMoveSync(
     scene,
+    { drawGrid, removeGrid },
     wallRegistry
 ) {
+    /* 움직일 대상 객체 */
+    let mesh;
+    let meshOrigin;
+
 
     function receiveObjectMoveStart(message) {
-
+        mesh = findObjectMesh(scene, message.object_id);
+        meshOrigin = mesh.position.clone();
     }
 
     function receiveObjectMoveTransform(message) {
+        const { gX, gY, gZ } = message.data;
 
+        if(mesh != null){
+            const type = getObject(message.object_id)?.type;
+
+            switch(type){
+                case 'roof':
+                    break;
+                case 'platform':
+                    /* 받아온 좌표를 실제 공간으로 변형 */
+                    const dragOffset = new THREE.Vector3(
+                        gX * GRID_SIZE_M,
+                        0,
+                        gZ * GRID_SIZE_M
+                    );
+                    
+                    /* 해당 mesh에 움직임 반영 */
+                    mesh.position
+                        .copy(meshOrigin)
+                        .add(dragOffset);
+                    break;
+            }   
+        }
     }
 
+    
     function receiveObjectMoveEnd(message) {
+        if (!mesh) return;
+        const type = mesh.userData.type;
 
+        switch (type) {
+            case 'platform':
+                doCubeTransform(mesh, message.data);
+                break;
+
+            case 'roof':
+                doPrismTransform(mesh, message.data);
+                break;
+
+            case 'wall-face':
+                break;
+        }
+
+        mesh = null;
+        meshOrigin = null;
     }
 
     return {

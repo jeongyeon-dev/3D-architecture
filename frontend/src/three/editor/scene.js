@@ -52,7 +52,8 @@ import {
 /* 동기화 관리 */
 import { 
     receiveObjectSync,
-    receiveObjectCreateSync 
+    receiveObjectCreateSync,
+    receiveObjectMoveSync 
 } from '../../collaboration/object-sync.js';
 
 export function createScene({
@@ -139,6 +140,14 @@ export function createScene({
     });
 
     /* 수신: 오브젝트 이동 */
+    const objectMoveSync = receiveObjectMoveSync(
+        scene, 
+        {
+            drawGrid,
+            removeGrid
+        },
+        wallRegistry
+    );
 
 
     
@@ -733,6 +742,11 @@ export function createScene({
         receiveObjectCreateStart: objectCreateSync.receiveObjectCreateStart,
         receiveObjectCreateTransform: objectCreateSync.receiveObjectCreateTransform,
         receiveObjectCreateEnd: objectCreateSync.receiveObjectCreateEnd,
+
+        /* 동기화: 오브젝트 이동 수신하기 */
+        receiveObjectMoveStart: objectMoveSync.receiveObjectMoveStart,
+        receiveObjectMoveTransform: objectMoveSync.receiveObjectMoveTransform,
+        receiveObjectMoveEnd: objectMoveSync.receiveObjectMoveEnd,
         
         /* 동기화: 락 거절 */
         receiveObjectLockDenied
