@@ -299,7 +299,7 @@ export function createEditorTool({
     }
 
     function isDragging(){
-        return draggingArrow !== undefined;
+        return draggingArrow !== undefined || movingMesh != null;
     }
 
     function getDragPlane(){
