@@ -208,9 +208,24 @@ export function teardown(setupData) {
 
 /* k6 측정 결과 전체를 JSON 파일로 저장 */
 export function handleSummary(result) {
+    const sanitizedResult = JSON.stringify(
+        result,
+        (key, value) => {
+            if (
+                key === 'accessToken' ||
+                key === 'refreshToken' ||
+                key === 'metricAccessToken'
+            ) {
+                return undefined;
+            }
+
+            return value;
+        },
+    );
+
     return {
         'peformace-tests/results/object-edit-result.json':
-            JSON.stringify(result, null, 2),
+            sanitizedResult,
 
         stdout:
             '오브젝트 편집 테스트가 완료되었습니다.\n' +

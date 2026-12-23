@@ -59,9 +59,11 @@ export function createScene({
     onObjectDragStart,
     onObjectTransform,
     onObjectDragEnd,
+    
     onObjectCreateStart,
     onObjectCreateTransform,
     onObjectCreateEnd,
+    
     onObjectMoveStart,
     onObjectMoveTransform,
     onObjectMoveEnd
@@ -135,6 +137,8 @@ export function createScene({
         },
         wallRegistry
     });
+
+    /* 수신: 오브젝트 이동 */
 
 
     

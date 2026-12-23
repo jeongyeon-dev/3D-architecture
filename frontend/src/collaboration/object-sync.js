@@ -54,7 +54,7 @@ export function sendObjectDragEnd(projectId, objectId, data) {
 
 
 /** 수신부 **/
-export function receiveObjectMoveSync(
+export function receiveObjectSync(
     scene,
     wallRegistry
 ) {
